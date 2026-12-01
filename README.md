@@ -6,6 +6,14 @@
 
 ### ▶ Open it: **[fsi.hulko.xyz](https://fsi.hulko.xyz)**
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+    <img src="docs/screenshot-light.png" alt="Hulko on a computer: the 1st-year winter courses of B-STR with their points, statuses and what each still needs" width="640">
+  </picture>
+  <img src="docs/screenshot-phone.png" alt="Hulko on a phone" width="170">
+</p>
+
 On a phone you can add it to your home screen: it then opens like an app and works offline.
 
 > Unofficial student tool. It is not made or run by VUT or FSI. Always check the official rules and your course pages.
@@ -45,6 +53,7 @@ Then open http://localhost:8000. `build.sh` copies `src/` and `pwa/` into `site/
 | `pwa/` | App icons and manifest |
 | `build.sh` | Builds `site/` |
 | `cloudflare.config.ts` | The Cloudflare Worker that serves fsi.hulko.xyz |
+| `docs/` | The screenshots in this README (not part of the site) |
 
 ## Versions
 
