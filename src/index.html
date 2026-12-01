@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#e9eef1"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a1317"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="64x64" href="img/favicon-64.png"><link rel="icon" type="image/svg+xml" sizes="any" href="img/favicon.svg"><link rel="apple-touch-icon" href="img/icon-180.png"><meta name="apple-mobile-web-app-title" content="Hulko FSI">
+<title>Hulko · FSI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script src="/js/pin.js"></script>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/look.css">
+<link rel="stylesheet" href="css/fun.css">
+<link rel="stylesheet" href="css/fsi.css">
+<script defer src="js/programmes.js"></script>
+<script defer src="js/core.js"></script>
+<script defer src="js/strings.js"></script>
+<script defer src="js/strings.cs.js"></script>
+<script defer src="js/faculty.js"></script>
+<script defer src="js/changelog.js"></script>
+<script defer src="js/changelog.cs.js"></script>
+<script defer src="js/app.js"></script>
+<script defer src="js/gate.js"></script>
+<script defer src="js/settings.js"></script>
+<script defer src="js/features.js"></script>
+<script defer src="js/version.js"></script>
+<script defer src="js/fun.js"></script>
+<script defer src="js/xmas.js"></script>
+<script defer src="js/events.js"></script>
+<script defer src="js/sw-reg.js"></script>
+</head>
+<body>
+
+<div class="gate" id="gate" hidden>
+  <a class="gear backb ghome" id="g-home" href="https://hulko.xyz/" aria-label="All faculties" title="All faculties"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V19a1 1 0 0 0 1 1h3v-5h3v5h3a1 1 0 0 0 1-1V9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <div class="bigx" id="bigx" hidden aria-hidden="true"><svg viewBox="0 0 100 100"><line x1="18" y1="18" x2="82" y2="82"/><line x1="82" y1="18" x2="18" y2="82"/></svg></div>
+  <div class="gbrand"><div class="hmark"><h1 class="wmh"><svg data-wm aria-hidden="true"></svg><span class="sr-only">Hulko</span></h1></div><img id="logo3" class="logo" src="img/logo-en.svg" alt="Brno University of Technology, Faculty of Mechanical Engineering"></div>
+  <div class="seg slide" data-key="glang" role="group" aria-label="Language"><button id="g-en" type="button" aria-pressed="true">EN</button><button id="g-sk" type="button" aria-pressed="false">SK</button><button id="g-cs" type="button" aria-pressed="false">CZ</button></div>
+  <p class="gver mono" id="g-ver"></p>
+  <p class="gnote" id="g-note">Unofficial student tool. Not made or run by VUT or FSI.</p>
+  <form id="gate-form" novalidate>
+    <div id="g-input" class="secret slider" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Slide to open"><span class="slfill" aria-hidden="true"></span><span class="sllock" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="shk" d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/></svg></span><span class="sltxt" id="g-txt">Slide to open</span><span class="slknob" id="g-knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+  </form>
+  <p class="madeby">Made by Filipko &amp; Claude</p>
+</div>
+<div class="wrap" id="app" hidden>
+  <header class="top">
+    <div class="brand">
+      <div style="display:grid;gap:10px;min-width:0">
+        <div class="logorow">
+          <a class="hmark" href="#" data-home><h1 class="wmh"><svg data-wm aria-hidden="true"></svg><span class="sr-only" id="t-title">Hulko</span></h1></a>
+        </div>
+        <p class="subline"><span id="t-sub">Study index · FSI VUT</span></p>
+      </div>
+    </div>
+    <div class="tools">
+      <a class="gear backb" id="home-btn" href="https://hulko.xyz/" aria-label="All faculties" title="All faculties"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V19a1 1 0 0 0 1 1h3v-5h3v5h3a1 1 0 0 0 1-1V9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <button class="gear" id="srch-btn" type="button" aria-label="Search" title="Search (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <button class="gear" id="set-btn" type="button" aria-label="Settings" title="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4.9a7.5 7.5 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.4l-2.4-.9-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-.9a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4.9 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+      <button class="gear exitb" id="exit-btn" type="button" aria-label="Exit" title="Exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10 8l-4 4 4 4M6 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </header>
+  <div class="goband" id="goband" role="status" hidden></div>
+  <div class="bkremind" id="bkremind" role="status" hidden></div>
+  <div class="win" data-win="summary"><section class="summary" id="summary"></section></div>
+  <div class="win" data-win="upnext"><section class="upnext" id="upnext" hidden></section></div>
+  <div class="win" data-win="dates"><section class="upnext dates" id="datesbox"></section></div>
+  <div class="win" data-win="plan"><div id="planbox"></div></div>
+  <div class="win" data-win="courses"><div class="nextline" id="nextline" hidden></div><nav class="picker" id="picker" aria-label="Semester"></nav>
+    <main id="sems" style="display:grid;gap:32px"></main></div>
+  <div class="win" data-win="ms"><section class="panel" id="msbox"></section></div>
+  <div class="win" data-win="hist"><section class="hist" id="hist"></section></div>
+  <footer class="foot" id="foot"><div class="foot" id="foot-txt"></div><img id="logo" class="logo" src="img/logo-en.svg" alt="Brno University of Technology, Faculty of Mechanical Engineering"></footer>
+</div>
+<!-- fixed bars of the tracker: outside #app, whose fade and shake (a transform) would move them with the page -->
+<div class="edbar" id="edbar" role="toolbar" aria-label="Layout" hidden>
+  <div class="edtxt"><b id="ed-title">Editing layout</b><span id="ed-hint"></span></div>
+  <div class="edacts"><button type="button" class="btn plain" id="ed-reset">Reset</button><button type="button" class="btn" id="ed-done">Done</button></div>
+</div>
+<nav class="bbar" id="bbar" aria-label="Sections">
+  <button type="button" data-jump="summary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V11M10 19V5M16 19v-6M22 19H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-bb="bbProg">Progress</span></button>
+  <button type="button" data-jump="sems"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="4" width="8" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="8" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="8" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-bb="bbCourses">Courses</span></button>
+  <button type="button" data-jump="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-bb="bbSet">Settings</span></button>
+</nav>
+<!-- version history: a page of its own with the tracker's header (up-to-date badge, settings, back) -->
+<div class="wrap logpage" id="logview" hidden>
+  <header class="top">
+    <div class="brand"><div style="display:grid;gap:10px;min-width:0">
+      <div class="logorow"><a class="hmark" href="#" data-home><h1 class="wmh"><svg data-wm aria-hidden="true"></svg><span class="sr-only">Hulko</span></h1></a></div>
+      <h2 id="lg-title">Version history</h2><p id="lg-desc"></p></div></div>
+    <div class="tools">
+      <span class="chip saved uptodate" id="lg-up" hidden><span class="dot"></span><span id="lg-uptxt"></span></span>
+      <button class="gear" id="set-btn2" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4.9a7.5 7.5 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.4l-2.4-.9-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-.9a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4.9 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+      <button class="gear backb" id="log-back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </header>
+  <div class="logbody">
+    <nav class="loglist" id="loglist" aria-label="Versions"></nav>
+    <article class="logmain" id="logmain" aria-live="polite"></article>
+  </div>
+  <footer class="foot"><p class="madeby">Made by Filipko &amp; Claude</p><p class="appver mono" id="lg-ver"></p><img id="logo2" class="logo" src="img/logo-en.svg" alt=""></footer>
+</div>
+<!-- settings pop-up: stays in the page (hidden) so the language and theme buttons always exist -->
+<div class="modal" id="settings" hidden>
+  <div class="setwrap"><div class="setmark"><svg class="hlogo" data-hm aria-hidden="true"></svg></div>
+  <div class="mbox sets" role="dialog" aria-modal="true" aria-labelledby="set-title">
+    <div class="sethead"><h2 id="set-title" data-t="settings">Settings</h2><button class="x setx" id="set-close" type="button" aria-label="Close">✕</button></div>
+    <div class="setcol setc1">
+    <section class="setsec"><h3 class="setgh" data-t="sgLook">Appearance</h3><div class="setgrp">
+    <div class="setrow"><span class="setk" data-t="setLang">Language</span>
+      <div class="seg slide" data-key="lang" role="group" aria-label="Language"><span class="thumb" aria-hidden="true"></span>
+        <button id="lang-en" type="button" aria-pressed="true">EN</button>
+        <button id="lang-sk" type="button" aria-pressed="false">SK</button>
+        <button id="lang-cs" type="button" aria-pressed="false">CZ</button>
+      </div></div>
+    <details class="setfold"><summary class="setrow"><span class="setk"><span data-t="foldLook">Theme and colour</span><small data-t="foldLookD"></small></span></summary><div class="setin">
+    <div class="setrow"><span class="setk" data-t="setTheme">Theme</span>
+      <div class="seg slide" data-key="theme" role="group" aria-label="Theme"><span class="thumb" aria-hidden="true"></span>
+        <button id="th-light" type="button" aria-pressed="false">Light</button>
+        <button id="th-dark" type="button" aria-pressed="false">Dark</button>
+      </div></div>
+    <div class="setrow"><span class="setk" data-t="accT">Colour</span><div class="swatches" role="group" aria-label="Colour"></div></div>
+    </div></details>
+    <details class="setfold"><summary class="setrow"><span class="setk"><span data-t="funT">Fun mode</span><small id="fun-desc"></small></span></summary><div class="setin">
+    <div class="setrow"><span class="setk" data-t="funOnT">Turn on</span>
+      <button type="button" class="wsw" role="switch" id="fun-sw" aria-checked="false"><span></span></button></div>
+    <div class="setrow" id="fun-music-row" hidden><span class="setk"><span data-t="funMusT">Music</span><small data-t="funMusD"></small></span>
+      <button type="button" class="wsw" role="switch" data-funp="music" aria-checked="false"><span></span></button></div>
+    <div class="setrow"><span class="setk" data-t="funCurT">Rubber-duck cursor</span>
+      <button type="button" class="wsw" role="switch" data-funp="cursor" aria-checked="false"><span></span></button></div>
+    <div class="setrow"><span class="setk"><span data-t="funRaceT">Reaper race</span><small data-t="funRaceD"></small></span>
+      <button type="button" class="wsw" role="switch" data-funp="race" aria-checked="false"><span></span></button></div>
+    <div class="setrow"><span class="setk"><span data-t="funAnimT">Goofy animations</span><small data-t="funAnimD"></small></span>
+      <button type="button" class="wsw" role="switch" data-funp="anim" aria-checked="false"><span></span></button></div>
+    </div></details>
+    <details class="setfold" id="xmas-fold" hidden><summary class="setrow"><span class="setk"><span data-t="xmasT">Christmas</span><small data-t="xmasD"></small></span></summary><div class="setin">
+    <div class="setrow"><span class="setk"><span data-t="xsnow">.</span></span>
+      <button type="button" class="wsw" role="switch" data-xp="snow" aria-checked="true"><span></span></button></div>
+    <div class="setrow"><span class="setk"><span data-t="xlights">.</span></span>
+      <button type="button" class="wsw" role="switch" data-xp="lights" aria-checked="true"><span></span></button></div>
+    <div class="setrow"><span class="setk"><span data-t="xhat">.</span></span>
+      <button type="button" class="wsw" role="switch" data-xp="hat" aria-checked="true"><span></span></button></div>
+    <div class="setrow"><span class="setk"><span data-t="xadvent">.</span><small data-t="xadventD"></small></span>
+      <button type="button" class="wsw" role="switch" data-xp="advent" aria-checked="true"><span></span></button></div>
+    </div></details>
+    <div class="setrow"><span class="setk"><span data-t="setPerf">Animations &amp; effects</span><small id="perf-desc"></small></span>
+      <div class="seg slide" data-key="perf" role="group" aria-label="Animations and effects"><span class="thumb" aria-hidden="true"></span>
+        <button type="button" data-perf="full" data-t="perfFull">Full</button>
+        <button type="button" data-perf="balanced" data-t="perfBal">Balanced</button>
+        <button type="button" data-perf="low" data-t="perfLow">Low</button>
+      </div></div>
+    </div></section>
+    <section class="setsec" data-full><h3 class="setgh" data-t="sgData">Your data</h3><div class="setgrp">
+    <details class="setfold"><summary class="setrow"><span class="setk"><span data-t="foldBk">Backup and devices</span><small data-t="foldBkD"></small></span></summary><div class="setin">
+    <div class="setrow"><span class="setk"><span data-t="bkTitle">Backup</span><small data-t="bkDesc"></small></span>
+      <div class="bkbtns"><button type="button" class="btn plain" id="bk-save" data-t="bkSave">Download</button><button type="button" class="btn plain" id="bk-load" data-t="bkLoad">Load file</button>
+      <input type="file" id="bk-file" accept=".json,application/json" hidden></div></div>
+    <p class="setnote" id="bk-msg" hidden></p>
+    <div class="setrow"><span class="setk"><span data-t="trT">Move to another device</span><small data-t="trDesc"></small></span>
+      <div class="bkbtns"><button type="button" class="btn plain" id="tr-send" data-t="trSend">Show code</button><button type="button" class="btn plain" id="tr-recv" data-t="trRecv">Enter code</button></div></div>
+    <div class="setrow" id="sync-row" hidden><span class="setk"><span data-t="syncT">Cloud sync</span><small id="sync-desc"></small></span>
+      <button type="button" class="btn plain" id="sync-btn">Turn on</button></div>
+    </div></details>
+    <div class="setrow"><span class="setk"><span data-t="qxT">Quick exit</span><small data-t="qxDesc"></small></span>
+      <button type="button" class="wsw" role="switch" id="qx-sw" aria-checked="false"><span></span></button></div>
+    <div class="setrow"><span class="setk"><span data-t="gmT">Open the tracker</span><small data-t="gmDesc"></small></span>
+      <div class="seg slide" data-key="gmode" role="group" aria-label="Open the tracker"><span class="thumb" aria-hidden="true"></span>
+        <button type="button" data-gm="r">Right</button>
+        <button type="button" data-gm="l">Left</button>
+        <button type="button" data-gm="tap">Button</button>
+      </div></div>
+    <div class="setrow"><span class="setk"><span data-t="resetT">Reset</span><small data-t="resetDesc"></small></span>
+      <button type="button" class="btn danger-outline" id="reset-btn" data-t="resetBtn">Reset all data</button></div>
+    </div></section>
+    </div><div class="setcol setc2">
+    <section class="setsec" data-full><h3 class="setgh" data-t="sgCourse">Courses &amp; layout</h3><div class="setgrp">
+    <div class="setrow"><label class="setk" for="set-prog"><span data-t="progLbl">Programme</span><small data-t="progD"></small></label><select id="set-prog" data-f="prog"></select></div>
+    <div class="setrow" id="set-spec-row"><label class="setk" for="set-spec"><span data-t="specLbl">Specialisation</span><small data-t="specD"></small></label><select id="set-spec" data-f="spec"></select></div>
+    <details class="setfold"><summary class="setrow"><span class="setk"><span data-t="foldDt">Dates and time</span><small data-t="foldDtD"></small></span></summary><div class="setin">
+    <div class="setrow"><span class="setk"><span data-t="dtT">Exam dates</span><small data-t="dtDesc"></small></span>
+      <button type="button" class="wsw" role="switch" id="dt-sw" aria-checked="true"><span></span></button></div>
+    <div class="setrow"><span class="setk"><span data-t="pcT">Hours and minutes</span><small data-t="pcDesc"></small></span>
+      <button type="button" class="wsw" role="switch" id="pc-sw" aria-checked="false"><span></span></button></div>
+    </div></details>
+    <div class="setrow"><span class="setk"><span data-t="ttT">Timetable</span><small id="tt-desc"></small></span>
+      <div class="bkbtns"><button type="button" class="btn plain" id="tt-load" data-t="ttLoad">Import .ics</button><button type="button" class="btn plain" id="tt-del" data-t="ttDel" hidden>Remove</button>
+      <input type="file" id="tt-file" accept=".ics,text/calendar" hidden></div></div>
+    <details class="setfold"><summary class="setrow"><span class="setk"><span data-t="layT">Layout</span><small data-t="foldLayD"></small></span></summary><div class="setin">
+    <div class="setrow"><span class="setk" data-t="cvLbl">Course view</span>
+      <div class="seg slide" data-key="cview" role="group" aria-label="Course view"><span class="thumb" aria-hidden="true"></span>
+        <button type="button" data-cv="grid">Grid</button>
+        <button type="button" data-cv="deck">Deck</button>
+        <button type="button" data-cv="side">Side</button>
+      </div></div>
+    <div class="setrow" id="cside-row"><span class="setk" data-t="cvSide">List side</span>
+      <div class="seg slide" data-key="cside" role="group" aria-label="List side"><span class="thumb" aria-hidden="true"></span>
+        <button type="button" data-cside="l">Left</button>
+        <button type="button" data-cside="r">Right</button>
+      </div></div>
+    <div class="setrow"><span class="setk"><span data-t="layPre">Layout preset</span><small id="lp-desc"></small></span>
+      <div class="seg slide" data-key="layp" role="group" aria-label="Layout preset"><span class="thumb" aria-hidden="true"></span>
+        <button type="button" data-layp="min">Minimal</button>
+        <button type="button" data-layp="std">Standard</button>
+        <button type="button" data-layp="all">Everything</button>
+      </div></div>
+    <div class="setrow"><span class="setk"><span data-t="layWinT">Windows</span><small data-t="layDesc"></small></span>
+      <button type="button" class="btn plain" id="lay-edit" data-t="layEdit">Edit layout</button></div>
+    </div></details>
+    </div></section>
+    <section class="setsec" data-full><h3 class="setgh" data-t="sgAbout">About</h3><div class="setgrp">
+    <div class="setrow" id="inst-row" hidden><span class="setk"><span data-t="instT">Install as an app</span><small id="inst-desc"></small></span>
+      <button type="button" class="btn plain" id="inst-btn" data-t="instBtn">Install</button></div>
+    <div class="setrow"><span class="setk"><span data-t="logT">Version history</span><small data-t="logDesc"></small></span>
+      <button type="button" class="btn plain" id="log-open" data-t="logOpen">See what's new</button></div>
+    <div class="setrow"><span class="setk"><span data-t="welT">Setup guide</span><small data-t="welDesc"></small></span>
+      <button type="button" class="btn plain" id="wel-replay" data-t="welReplay">Replay setup</button></div>
+    </div></section>
+    </div>
+    <p class="setnote"><span class="chip" id="savechip"><span class="dot"></span><span id="savetxt">Saved on this device</span></span></p>
+  </div></div>
+</div>
+</body>
+</html>

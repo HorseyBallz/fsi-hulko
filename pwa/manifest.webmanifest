@@ -1,0 +1,14 @@
+{
+  "name": "Hulko FSI",
+  "short_name": "Hulko FSI",
+  "description": "Hulko, the unofficial study index for bachelor's students at FSI VUT Brno (all its programmes): points, course credits, exams and credits.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e9eef1",
+  "theme_color": "#e9eef1",
+  "icons": [
+    {"src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

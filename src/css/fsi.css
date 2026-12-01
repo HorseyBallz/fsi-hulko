@@ -1,0 +1,97 @@
+/* FSI 1.0 (Kaplan), the drawing sheet: what makes the FSI tracker its own, on top of the shared Hulko CSS (app.css,
+   look.css stay as the FIT tracker has them, so a FIT update can be copied over). Loaded last.
+   Drafting paper with a 20 mm / 100 mm grid, sheets framed by a hairline with square corners, course bars drawn as
+   dimension lines, the footer as a drawing's title block. No shadows: paper lies flat */
+body{background-color:var(--paper);
+  background-image:linear-gradient(var(--grid-major) 1px,transparent 1px),linear-gradient(90deg,var(--grid-major) 1px,transparent 1px),
+    linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:100px 100px,100px 100px,20px 20px,20px 20px;background-position:-1px -1px;background-attachment:fixed}
+::selection{background:color-mix(in srgb,var(--pri) 24%,transparent)}
+h2,h3,.sumtitle,.uptitle{letter-spacing:-.005em}
+.wm .hx{fill:var(--accent)}
+
+/* sheets: square corners, one hairline, no shadow; an open course card draws its frame in ink */
+details.course,details.course[data-vs],.summary,.upnext,.plan,.panel,.nextline,.mbox,.mbox.sets{border-radius:3px;box-shadow:none}
+details.course[open]{box-shadow:none;border-color:color-mix(in srgb,var(--ink) 40%,var(--line))}
+details.course[data-vs="planned"]{border-style:dashed}
+
+/* controls: drawn, not pressed. Square-cornered buttons and switches, the active choice a petrol block */
+.btn,.gear,.chip,.footrep,.upitem,.crstep{border-radius:3px}
+.gear{box-shadow:none}
+.chip{box-shadow:none;border:1px solid var(--line)}
+.seg{border-radius:4px;border:1px solid var(--line);padding:2px;background:var(--card)}
+.seg button,.seg.slide .thumb{border-radius:2px}
+.seg button[aria-pressed="true"],.seg.slide .thumb{box-shadow:none}
+.seg.slide .thumb{top:2px;bottom:2px;left:2px;width:calc((100% - 4px) / var(--n,2))}
+.nextline .k{border-radius:2px}
+.secret,.slider{border-radius:4px}
+.pill,.pvchip,.grades .gm{border-radius:2px}
+select,input[type=text],input.optq,input.dtin[type=date]{border-radius:3px}
+.advgrid li,.advgrid li *{border-radius:3px}
+.advgrid li{box-shadow:none!important}
+
+/* due soon or at risk is a warning, in amber, whatever colour theme is on */
+.next .due.soon,.updue.soon,.nextline .updue.soon,details.course:has(.next .due.soon) .code,details.course[data-vs="risk"] .code{color:var(--warn)}
+details.course[data-vs="risk"] .cbar b{background:var(--warn)}
+
+/* a course's points as a dimension line: a hairline between two arrowheads and end marks, the points so far laid on it,
+   the pass mark an extension line across it */
+.cbar{height:11px;border-radius:0;background:none;border-inline:1px solid color-mix(in srgb,var(--ink) 55%,transparent)}
+.cbar::before,.cbar::after{content:"";position:absolute;pointer-events:none}
+.cbar::before{left:0;right:0;top:5px;height:1px;background:color-mix(in srgb,var(--ink) 38%,transparent)}
+.cbar::after{inset:0 1px;background:color-mix(in srgb,var(--ink) 60%,transparent);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 7'%3E%3Cpath d='M0 3.5 8 0v7z'/%3E%3C/svg%3E") left center/8px 7px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 7'%3E%3Cpath d='M8 3.5 0 0v7z'/%3E%3C/svg%3E") right center/8px 7px no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 7'%3E%3Cpath d='M0 3.5 8 0v7z'/%3E%3C/svg%3E") left center/8px 7px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 7'%3E%3Cpath d='M8 3.5 0 0v7z'/%3E%3C/svg%3E") right center/8px 7px no-repeat}
+.cbar b{top:3px;bottom:3px;border-radius:0}
+.cbar i{top:-3px;bottom:-3px;width:1px;margin-left:0;border-radius:0;opacity:.85}
+
+/* the credits bar: square ends marked like a scale */
+.bar{border-radius:0;height:10px;border-inline:1px solid color-mix(in srgb,var(--ink) 55%,transparent)}
+.bar .done,.bar .prog,.bar.met .done,:root:not([data-race]) .bar .prog{border-radius:0}
+.bar .tick{width:1px;margin-left:0;border-radius:0;background:color-mix(in srgb,var(--ink) 45%,transparent)}
+
+/* the footer's credits as a drawing's title block: name, author, version and the way to report a problem in ruled cells */
+.tblock{display:grid;grid-template-columns:auto 1fr auto;margin-top:10px;width:min(100%,640px);text-align:left;
+  background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 50%,var(--line))}
+.tblock>*{margin:0!important;padding:7px 12px;border-color:color-mix(in srgb,var(--ink) 22%,var(--line));text-align:left}
+.tblock .tbname{grid-row:1/3;display:grid;align-content:center;border-right:1px solid;font-size:15px;font-weight:800;color:var(--ink);line-height:1.15}
+.tblock .tbname span{font-size:11px;font-weight:600;color:var(--muted)}
+.tblock .madeby{grid-column:2;border-bottom:1px solid;font-size:12.5px}
+.tblock .unoff{grid-column:2}
+.tblock .appver{grid-column:3;grid-row:1;border-left:1px solid;border-bottom:1px solid;font-size:12px;opacity:1}
+.tblock .footrep{grid-column:3;grid-row:2;border-left:1px solid;border-radius:0}
+.tblock .footrep:hover{background:var(--blue-soft)}
+.tblock .users{grid-column:1/-1;border-top:1px solid}
+@media (max-width:560px){
+  .tblock{grid-template-columns:1fr auto}
+  .tblock .tbname{grid-row:auto;grid-column:1/-1;border-right:0;border-bottom:1px solid;display:flex;align-items:baseline;gap:8px}
+  .tblock .madeby,.tblock .unoff{grid-column:1/-1}
+  .tblock .unoff{border-bottom:1px solid}
+  .tblock .appver{grid-column:1;grid-row:auto;border-left:0;border-bottom:0}
+  .tblock .footrep{grid-column:2;grid-row:auto}
+}
+
+/* version history: flat petrol for a major (white on a gradient to pale would wash out), square sheets */
+.logitem,.logmain,.logmajor,.loggrp>summary,.lv,.lmaj,.tag{border-radius:3px}
+.logitem.major .lv,.logitem.sub .lv,.lmaj{background:var(--v4b)}
+.logmajor{background:var(--v4b);animation:none;box-shadow:none}
+.lmaj.sub,.logitem.sub .lv{background:none;color:var(--accent)}
+.logmajor::after{display:none}
+
+/* specialisation: radio rows on the welcome's "Where are you now?" page, a note in years 2 and 3 while none is picked */
+.welspec{display:grid;gap:6px;margin:0;padding:8px 0 2px;border:0;border-top:1px solid var(--line);min-width:0}
+.welspec legend{float:left;width:100%;display:grid;gap:1px;padding:0 0 4px;font-size:14px;font-weight:600}
+.welspec legend small{font-size:12px;font-weight:400;color:var(--muted)}
+.specopt{display:grid;grid-template-columns:auto 2.6em 1fr;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:3px;background:var(--card);font-size:13.5px;line-height:1.3;cursor:pointer;transition:background-color .15s,border-color .15s}
+.specopt:hover{background:var(--blue-soft)}
+.specopt:has(input:checked){border-color:var(--pri);background:var(--accent-soft)}
+.specopt:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.specopt input{margin:0;accent-color:var(--pri)}
+.specopt b{font-weight:800;font-variant-numeric:tabular-nums}
+.specopt .wide{grid-column:2/-1;color:var(--muted)}
+#set-spec{max-width:min(100%,300px)}
+.specnote{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px;padding:10px 14px;border:1px dashed color-mix(in srgb,var(--ink) 35%,var(--line));border-radius:3px;font-size:14px}
+.setgrp,.setfold,.setin{border-radius:3px}
+/* the programme list on the welcome: eleven rows, so a little tighter, with room for codes like B-STI-A */
+.progopt{grid-template-columns:auto 4.6em 1fr;padding:6px 10px}
+.welspec+.welspec{margin-top:6px}

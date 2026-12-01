@@ -1,0 +1,5 @@
+node_modules/
+site/
+.cloudflare/
+.playwright-mcp/
+.DS_Store

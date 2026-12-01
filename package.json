@@ -1,0 +1,12 @@
+{
+  "name": "fsi-hulko",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "./build.sh",
+    "deploy": "./build.sh && cf deploy site"
+  },
+  "devDependencies": {
+    "cf": "^1.0.0-rc.7"
+  }
+}

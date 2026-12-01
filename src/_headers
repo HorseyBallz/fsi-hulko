@@ -1,0 +1,9 @@
+# No inline script runs (js/pin.js and js/sw-reg.js are files for that reason); the only script from elsewhere is the QR
+# library, also pinned by its hash in settings.js, plus Cloudflare Web Analytics (Pages injects its beacon on production).
+# Script URLs sit in connect-src too: sw.js fetches them again, and the worker's fetch() follows connect-src.
+# Styles stay inline: the tracker writes style="" all over.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js https://static.cloudflareinsights.com/beacon.min.js; connect-src 'self' https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js https://static.cloudflareinsights.com/beacon.min.js https://cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
