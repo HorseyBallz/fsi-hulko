@@ -27,6 +27,9 @@ h2,h3,.sumtitle,.uptitle{font-family:var(--f-display);font-weight:700;letter-spa
 .seg.slide{padding:3px}
 .seg.slide .thumb{top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n,2));border-radius:8px;box-shadow:0 1px 3px rgba(20,24,32,.14)}
 .seg.slide button[aria-pressed="true"]{box-shadow:none}
+/* the login screen's way back to hulko.xyz: a soft pill like the language switch, warming to yellow on hover (the full yellow stays Open's) */
+.ghome{margin-top:-8px;background:var(--blue-soft);border-radius:11px}
+.ghome:hover{background:var(--accent-soft)}
 
 /* the nearest date: one panel above the courses, led by a yellow tag */
 .nextline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);font-size:14px}

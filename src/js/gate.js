@@ -81,7 +81,7 @@ function renderGate(){
   // Settings → Open the tracker: a plain button with a lock (default), slide right or slide left
   i.classList.toggle("rtl",m==="l");i.classList.toggle("tap",m==="tap");i.setAttribute("role",m==="tap"?"button":"slider");
   for(const [k,v] of [["aria-valuemin",0],["aria-valuemax",100],["aria-valuenow",0]])m==="tap"?i.removeAttribute(k):i.setAttribute(k,v);
-  document.getElementById("g-txt").textContent=go;i.setAttribute("aria-label",go);document.getElementById("g-note").textContent=t.gateNote;const gh=document.getElementById("g-home");gh.setAttribute("aria-label",t.homeBtn);gh.title=t.homeBtn;
+  document.getElementById("g-txt").textContent=go;i.setAttribute("aria-label",go);document.getElementById("g-note").textContent=t.gateNote;document.getElementById("g-hometxt").textContent=t.homeBtn;
   // the first page says which version you are using (an older one says it in its own banner, versions/shim.js)
   document.getElementById("g-ver").textContent=`Hulko ${APP_VER}`+(CODENAMES[parseInt(APP_VER,10)]?` · ${CODENAMES[parseInt(APP_VER,10)].n}`:"");
   {const g=document.getElementById("logo3");setLogo(g);g.alt=t.logoAlt;snapSoon()}
@@ -175,10 +175,11 @@ gEl().addEventListener("click",()=>{if((S.opener||"tap")==="tap")gTap()});
 document.getElementById("gate-form").addEventListener("submit",e=>e.preventDefault());
 
 /* ---------- Reset all data (two confirmations) ---------- */
-// the Hulko mark ("Spark"): a tile in the theme colour (.n) with a light sheen in its corner, a ring three quarters full
-// (the semester's progress, .arc) with a white spark at its head, and a square H. Ink and white are written in, so the mark
-// also works as a picture of its own (favicon, share card), where no page CSS reaches it
-const SPARK=`<path class="n" d="M26 0H114L140 26V114L114 140H26L0 114V26Z"/><path d="M26 0h58L0 84V26Z" fill="#fff" opacity=".12"/><circle cx="70" cy="70" r="46" fill="none" style="stroke:var(--on-wmark,#fff)" stroke-opacity=".22" stroke-width="18"/><circle class="arc" cx="70" cy="70" r="46" fill="none" style="stroke:var(--on-wmark,#fff)" stroke-width="18" stroke-dasharray="217 289" transform="rotate(-90 70 70)"/><path class="spk" d="M15 66h18v8H15Z" fill="#fff"/><path transform="translate(70 70) scale(.155) translate(-287.5 -294)" d="M175 108 250 175 250 483 175 416Z M325 105 400 172 400 483 325 416Z M250 291 325 222 325 298 250 367Z" style="fill:var(--on-wmark,#fff)"/>`;
+// the Hulko mark, FSI's: a flat tile in the theme colour (.n) with a white Kaplan runner seen from above, the turbine
+// Viktor Kaplan invented in Brno (FSI 1.0's codename): five swept blades (.rn) round a hub, and the ends of the drawing's
+// centre lines at its four sides. Ink and white are written in, so the mark also works as a picture of its own (favicon,
+// share card), where no page CSS reaches it; the tile stays the only .n, the bore is a hole
+const SPARK=`<path class="n" d="M26 0H114L140 26V114L114 140H26L0 114V26Z"/><path d="M68.5 6h3v6h-3ZM68.5 128h3v6h-3ZM6 68.5h6v3H6ZM128 68.5h6v3h-6Z" style="fill:var(--on-wmark,#fff)" opacity=".55"/><g class="rn"><path d="M60.1 42.7Q56.4 28.2 70.0 14.0A56 56 0 0 1 112.9 34.0Q97.1 35.3 80.9 43.1ZM92.9 52.1Q105.6 44.1 123.3 52.7A56 56 0 0 1 117.5 99.7Q111.3 85.0 98.9 72.0ZM94.0 86.2Q105.6 95.9 102.9 115.3A56 56 0 0 1 56.5 124.3Q68.5 114.0 77.0 98.1ZM62.0 97.9Q56.4 111.8 37.1 115.3A56 56 0 0 1 14.1 73.9Q27.7 82.1 45.4 85.4ZM41.0 71.0Q26.0 70.0 16.7 52.7A56 56 0 0 1 49.0 18.1Q45.4 33.5 47.8 51.4Z" style="fill:var(--on-wmark,#fff)"/><path d="M46 70a24 24 0 1 0 48 0a24 24 0 1 0-48 0ZM63 70a7 7 0 1 1 14 0a7 7 0 1 1-14 0Z" fill-rule="evenodd" style="fill:var(--on-wmark,#fff)"/></g>`;
 const HMARK=(cls="hlogo")=>`<svg class="${cls}" viewBox="0 0 140 140" aria-hidden="true">${SPARK}</svg>`;
 document.querySelectorAll("svg[data-hm]").forEach(e=>e.outerHTML=HMARK());
 // the 5.0 wordmark: the mark, then the name in Hulko's angular lettering from before 5.0 (as on vynor.hulko.xyz), as tall

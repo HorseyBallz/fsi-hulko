@@ -16,7 +16,10 @@ details.course[open]{box-shadow:none;border-color:color-mix(in srgb,var(--ink) 4
 details.course[data-vs="planned"]{border-style:dashed}
 
 /* controls: drawn, not pressed. Square-cornered buttons and switches, the active choice a petrol block */
-.btn,.gear,.chip,.footrep,.upitem,.crstep{border-radius:3px}
+.btn,.gear,.chip,.footrep,.upitem,.crstep,.ghome{border-radius:3px}
+/* FSI keeps the login link quiet: text on the sheet, a petrol wash on hover */
+.ghome{margin-top:-14px;background:none}
+.ghome:hover{background:var(--blue-soft)}
 .gear{box-shadow:none}
 .chip{box-shadow:none;border:1px solid var(--line)}
 .seg{border-radius:4px;border:1px solid var(--line);padding:2px;background:var(--card)}
@@ -95,3 +98,9 @@ details.course[data-vs="risk"] .cbar b{background:var(--warn)}
 /* the programme list on the welcome: eleven rows, so a little tighter, with room for codes like B-STI-A */
 .progopt{grid-template-columns:auto 4.6em 1fr;padding:6px 10px}
 .welspec+.welspec{margin-top:6px}
+
+/* the mark's one moment: the Kaplan runner turns one blade on when the page opens and settles, like water taking it */
+@media (prefers-reduced-motion:no-preference){
+  :root:not([data-perf="low"]) .wm .rn{transform-box:view-box;transform-origin:70px 70px;animation:rnturn 1.3s cubic-bezier(.16,1,.3,1) .15s both}
+}
+@keyframes rnturn{from{transform:rotate(-72deg)}}

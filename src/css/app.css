@@ -415,7 +415,11 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .shk{transform-box:view-box;transform-origin:16px 11px;transition:transform .32s cubic-bezier(.2,.9,.3,1.4)}
 .slider.tap:hover .shk{transform:translateY(-1px)}
 .slider.tap.open .shk{transform:translateY(-3px) rotate(28deg)}
-.gate>.ghome{position:fixed;top:max(16px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px))}
+/* way back to hulko.xyz: a quiet labelled link that belongs to the Open button above it */
+.ghome{display:inline-flex;align-items:center;gap:7px;margin-top:-14px;padding:11px 14px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);text-decoration:none;transition:color .2s,background-color .2s}
+.ghome svg{width:16px;height:16px;flex:none;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.ghome:hover{color:var(--ink);background:var(--blue-soft)}
+.ghome:hover svg{transform:translateX(-2px)}
 .gnote{margin:0;max-width:320px;text-align:center;font-size:13px;color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){.secret.nope{animation:shake .4s}}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}

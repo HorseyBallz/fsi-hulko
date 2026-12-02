@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds the FSI tracker (fsi.hulko.xyz) into site/: src/ as it is, plus pwa/ (app icons and manifest; images go to img/).
 # The code is the FIT tracker's 5.0.0 (../fit-hulko/src), but FSI has its own version line (1.0.0 Kaplan, js/changelog*.js) and look:
-# css/tokens.css (palette, Sofia Sans), css/fsi.css (the drawing sheet, loaded last), the mark's white lines (js/gate.js SPARK), pwa/ icons.
+# css/tokens.css (palette, Sofia Sans), css/fsi.css (the drawing sheet, loaded last), the mark's Kaplan runner (js/gate.js SPARK), pwa/ icons.
 # What differs in content: src/js/core.js (B-STR curriculum, rules, the programme layer), src/js/programmes.js (the other
 # FSI bachelor programmes, made by tools/programmes.sh from VUT's pages), src/js/faculty.js (texts), src/img/logo-*.svg. No functions/: no user counter, sync or /api/version yet.
 set -e
