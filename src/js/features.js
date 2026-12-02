@@ -105,7 +105,7 @@ function showImport(res){
   const odd=plan.filter(x=>x.exam==null&&((x.key&&x.key[0]==="p"&&x.mxCh)||(!x.key&&x.bm>0)));
   if(odd.length){
     const lines=odd.map(x=>x.key?`- ${x.to}: tracker max ${x.am}, Studis max ${x.bm}`:`- ${x.src}: in Studis (max ${x.bm}), not in the tracker`).join("\n");
-    const url=`https://github.com/HorseyBallz/fit-hulko/issues/new?title=${encodeURIComponent(`FSI course data: ${code}`)}&body=${encodeURIComponent(`Studis shows a different points scheme for ${code} than the tracker:\n\n${lines}\n`)}`;
+    const url=`https://github.com/HorseyBallz/fsi-hulko/issues/new?title=${encodeURIComponent(`FSI course data: ${code}`)}&body=${encodeURIComponent(`Studis shows a different points scheme for ${code} than the tracker:\n\n${lines}\n`)}`;
     note+=(note?"<br>":"")+t.isOdd(esc(code),url);
   }
   out.innerHTML=(note?`<div class="verdict info">${note}</div>`:"")+`<table class="impt"><tbody>${plan.map(x=>{
