@@ -290,27 +290,27 @@ function confetti(ps,g,damp,life){
     if(el<life)requestAnimationFrame(frame);else end()})(t0);
   setTimeout(end,life+200);
 }
-/* ---------- Game over: a compulsory course failed on its repeated enrolment ---------- */
-// when that happens while you use the tracker (not on load), the reaper's scythe cuts the page
+/* ---------- Game over: a failed course past the retake limits (fails()) ---------- */
+// when the study ends while you use the tracker (not on load), the reaper's scythe cuts the page
 // in two, the halves fall away and the game-over screen stays behind; you can undo the change that caused it
-let nfPrev=null,goBusy=false;
-function checkGameOver(nf){
-  const was=nfPrev;nfPrev=nf;
-  if(was==null||was>=END_AT||nf<END_AT||goBusy)return;
+let overPrev=null,goBusy=false;
+function checkGameOver(over){
+  const was=overPrev;overPrev=over;
+  if(was==null||was||!over||goBusy)return;
   // the failed card shows its ✕ first, then the cut comes
   // (still true by then? an undo or a fresh start in the meantime cancels it)
-  goBusy=true;setTimeout(()=>{if(failList().length>=END_AT)gameOver(lastFailed());else goBusy=false},funFx()?1900:900);
+  goBusy=true;setTimeout(()=>{if(fails().over)gameOver(lastFailed());else goBusy=false},funFx()?1900:900);
 }
 // while the study is over the tracker is a look back: a red band says so and offers undo or a fresh start
-function renderGoBand(nf){
-  const b=document.getElementById("goband"),t=L(),c=nf>=END_AT?lastFailed():null;b.hidden=nf<END_AT;
-  b.innerHTML=nf<END_AT?"":`<span><b>${fun()?t.goT:t.goTOff}</b> · ${t.goBand}</span><span class="bkbtns">${c?`<button type="button" class="btn plain" id="go-band-undo">${t.goUndo(esc(c))}</button>`:""}<button type="button" class="btn" id="go-band-over">${t.goReset}</button></span>`;
+function renderGoBand(over){
+  const b=document.getElementById("goband"),t=L(),c=over?lastFailed():null;b.hidden=!over;
+  b.innerHTML=!over?"":`<span><b>${fun()?t.goT:t.goTOff}</b> · ${t.goBand(t.overWhy(...over))}</span><span class="bkbtns">${c?`<button type="button" class="btn plain" id="go-band-undo">${t.goUndo(esc(c))}</button>`:""}<button type="button" class="btn" id="go-band-over">${t.goReset}</button></span>`;
 }
 function lastFailed(){const e=(S.log||[]).slice().reverse().find(x=>x.f==="status"&&x.b==="failed");return e&&cs(e.c).status==="failed"?e.c:null}
 function gameOver(c){
   const t=L(),app=document.getElementById("app");
   const scr=document.createElement("div");scr.className="gameover";scr.setAttribute("role","alertdialog");scr.setAttribute("aria-modal","true");scr.setAttribute("aria-labelledby","go-t");
-  scr.innerHTML=`<div class="gobox"><div class="goreap" aria-hidden="true">${SVG_REAPER}</div><h2 id="go-t">${fun()?t.goT:t.goTOff}</h2><p>${t.goBody}</p>
+  scr.innerHTML=`<div class="gobox"><div class="goreap" aria-hidden="true">${SVG_REAPER}</div><h2 id="go-t">${fun()?t.goT:t.goTOff}</h2><p>${t.goBody(t.overWhy(...(fails().over||["total"])))}</p>
     <div class="goacts">${c?`<button type="button" class="btn" id="go-undo">${t.goUndo(esc(c))}</button>`:""}<button type="button" class="btn plain" id="go-stay">${t.goStay}</button></div>
     <button type="button" class="linkbtn" id="go-reset">${t.goReset}</button></div>`;
   document.body.append(scr);
@@ -340,13 +340,17 @@ function gameOver(c){
   setTimeout(show,700);
   setTimeout(()=>{top.remove();bot.remove();slash.remove()},1600);
 }
-// the courses that end the study: a compulsory or PV course failed on its repeated enrolment (VUT SZŘ čl. 10 odst. 2:
-// it can be enrolled again only once); a failed optional (E) course never counts
-function failList(){
+// failed-course counter: every failed course (now or before its retake) adds one ✕, in the year it failed; a failed
+// optional (E) course does not, since the BUT rules (čl. 10 odst. 2) only make compulsory courses be retaken
+function fails(){
   const t=L(),fl=[];allCourses().forEach(d=>{if(d.k==="E")return;const r=cs(d.c);
-    if(r.enroll===2&&r.status!=="passed"&&(r.status==="failed"||(d.exam&&!r.keep&&calc(d).fails>=3)))fl.push(t.tipFailC(d.c))});
-  return fl;
+    if(r.enroll===2)fl.push({tip:t.tipRetake(d.c),y:((r.prev&&r.prev.taken)||SLOTS[SLOTS.indexOf(r.taken)-2]||r.taken)[0]});
+    if(r.status!=="passed"&&(r.status==="failed"||(d.exam&&!r.keep&&calc(d).fails>=3)))fl.push({tip:t.tipFailC(d.c),y:r.taken[0],again:r.enroll===2})});
+  return failRule(fl);
 }
+// this faculty's rule (core.js): a failed compulsory course is enrolled once more and failing that retake ends the study;
+// there is no cap on how many courses can be retaken. over = why the study ended ([kind, year]) or null
+function failRule(fl){const again=fl.find(x=>x.again);return {fl,over:again?["again",again.y]:null}}
 function renderSummary(){
   const t=L(),st=stats();
   const TT=total(),pct=Math.min(100,st.passed/TT*100), pp=Math.min(100-pct,st.prog/TT*100);
@@ -355,8 +359,12 @@ function renderSummary(){
   const req=(cls,k,v,s)=>`<div class="req ${cls}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`;
   const mode=S.view||"sem";
   let h=`<div class="sumhead"><h2 class="sumtitle">${t.viewLbl}</h2><div class="seg slide" data-key="view" role="group" aria-label="${t.viewLbl}"><button type="button" data-view="sem" aria-pressed="${mode==="sem"}">${t.viewSem}</button><button type="button" data-view="all" aria-pressed="${mode==="all"}">${t.viewAll}</button></div><button type="button" class="btn plain" id="share-card">${t.cardBtn}</button></div>`;
-  const fl=failList(),nf=fl.length;checkGameOver(nf);renderGoBand(nf);
-  document.getElementById("summary").classList.toggle("doom",nf>=END_AT);
+  // a ✕ per course failed in the year in view (Whole study: all of them), one empty box while there is none;
+  // no cap on retakes here (failRule), so no boxes for retakes left
+  const fs=fails(),cy=cur()[0],wide=mode==="all",fl=wide?fs.fl:fs.fl.filter(x=>x.y===cy),nf=fl.length;
+  checkGameOver(!!fs.over);renderGoBand(fs.over);
+  document.getElementById("summary").classList.toggle("doom",!!fs.over);
+  h+=`<div class="failrow"><span class="sr-only">${t.failLbl}</span><span class="strikes big3" data-x="sum-${wide?"all":cy}"${nf?` data-heat="${fs.over?3:1}"`:""}>${Array.from({length:Math.max(1,nf)},(_,i)=>i<nf?`<i class="sb x"${tip(fl[i].tip)}>${SBMARK.x}</i>`:`<i class="sb"></i>`).join("")}</span>${fs.over?`<span class="note"><b style="color:var(--bad)">${t.fail3(t.overWhy(...fs.over))}</b></span>`:""}</div>`;
   if(mode==="sem"){
     // Study rule (core.js): at least SEM1 credits in the 1st semester, at least YEAR_MIN in every year
     const c=cur(), isFirst=c==="1W", target=isFirst?sem1():yearTarget(c[0]), val=isFirst?first:yr;
@@ -717,7 +725,8 @@ const tip=s=>` data-tip="${esc(s)}" tabindex="0"`;
 // the ✕ / ✓ in a box is drawn in the failed / passed panel's stroke, so it can draw itself in; the hidden text is what a
 // screen reader read before
 const SBMARK={x:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg><span class="sr-only">✕</span>`,
-  ok:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.75l4.75 4.75L19 7"/></svg><span class="sr-only">✓</span>`};
+  ok:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.75l4.75 4.75L19 7"/></svg><span class="sr-only">✓</span>`,
+  no:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5L5 19"/></svg>`};
 // "what if" slider: drag an exam score and see the total and grade; ticks show where each grade starts
 const WI={};
 function wiRead(d,k,v){const t=L(),tot=fmt(k.semPts+v),g=v<k.exMin?"F":grade(k.semPts+v);return {txt:t.wiOut(v,tot,g),g}}
@@ -873,16 +882,16 @@ function creditsHtml(){
       <span class="pval mono"><b>${x.p}</b> ${t.crPassed}${x.f?`<span class="pf">✕ ${x.f}</span>`:""}</span></div>`).join("");
   h+=`<div class="plegend"><span><i class="sw pass"></i>${t.ccPass}</span><span><i class="sw prog"></i>${t.ccProg}</span><span><i class="sw pln"></i>${t.planPlan}</span>${anyF?`<span><i class="sw fail"></i>${t.ccFail}</span>`:""}</div>`;
   // one verdict: the minimum only counts passed credits; "can't reach" when even everything still open would not be enough
-  const tgt=v==="sem"?(c==="1W"?sem1():null):yearTarget(y),fl=failList().length;
+  const tgt=v==="sem"?(c==="1W"?sem1():null):yearTarget(y),fs=fails(),fl=!!fs.over;
   let vd;
-  if(fl>=END_AT)vd=["bad",t.crOver];
+  if(fl)vd=["bad",t.crOver(t.overWhy(...fs.over))];
   else if(tgt==null)vd=["info",t.crSemNote(y)];
   else if(P>=tgt)vd=["ok",t.crMet(tgt)];
   else if(P+G+N<tgt)vd=["bad",t.crCant(tgt,P+G+N)];
   else vd=["warn",t.crNeed(tgt-P,G+N)];
   h+=`<div class="verdict ${vd[0]}">${vd[1]}</div>`;
   // am I safe: the credits you could still lose and reach the minimum; a compulsory course on its repeated enrolment
-  // can't be failed (failList), so only optional courses and first enrolments are safe to fail
+  // can't be failed (fails), so only optional courses and first enrolments are safe to fail
   const sl=rows.map(x=>x.sl),open=allCourses().filter(d=>{const r=cs(d.c);return sl.includes(r.taken)&&["enrolled","credit","planned"].includes(r.status)});
   const yr=tgt==null?[slotSum(y+"W"),slotSum(y+"S")]:rows,st=tgt??yearTarget(y),sum=f=>yr.reduce((a,x)=>a+f(x),0),sP=sum(x=>x.p),sO=sum(x=>x.g+x.n);
   if(!fl&&sP<st&&sP+sO>=st){const s=sP+sO-st,ok=allCourses().filter(d=>{const r=cs(d.c);return yr.some(x=>x.sl===r.taken)&&["enrolled","credit","planned"].includes(r.status)&&d.cr<=s&&(d.k==="E"||r.enroll===1)}).map(d=>d.c);
@@ -913,7 +922,7 @@ function endHtml(){
   return `<h4 class="endh">${t.endH}</h4><div class="pvreq">${chip((!hasSpecs()||S.spec)&&st.comp>=cm,t.rdComp(st.comp,cm))}${gs.length?chip(gs.every(g=>pvState(g).k==="ok"),t.rPv):""}${chip(st.passed>=total(),t.rdCr(st.passed))}</div><p class="pmut">${t.endFrom}</p>`;
 }
 // the whole-study view only adds the game-over line; the year and semester verdicts already say it
-function failNote(){return failList().length>=END_AT?`<div class="verdict bad">${L().crOver}</div>`:""}
+function failNote(){const o=fails().over,t=L();return o?`<div class="verdict bad">${t.crOver(t.overWhy(...o))}</div>`:""}
 // the beta portal button sits under the version list too, so it stays reachable once 4.9.0 is no longer the newest log entry
 const betaBtn=()=>{const e=CHANGELOG.find(x=>x.link),k=LI();if(!e)return"";const l=esc(e.link[1][k]||e.link[1][1]);return`<a class="btn plain logbeta" href="${e.link[0]}" target="_blank" rel="noopener" title="${l}" aria-label="${l}"><span class="betalogo">${HMARK()}<b>Hulko</b><i>BETA</i></span></a>`};
 const reorderLink=key=>S.order&&S.order[key]?` <button type="button" class="linkbtn reord" data-reorder="${key}">↺ ${L().resetOrder}</button>`:"";

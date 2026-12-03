@@ -50,7 +50,7 @@ function openSettings(){
   }
   ["set-btn","set-btn2"].forEach(i=>document.getElementById(i).setAttribute("aria-expanded","true"));
   document.addEventListener("keydown",settingsKey);
-  document.getElementById("set-close").focus();spinMark(m.querySelector(".setmark .hlogo"));
+  document.getElementById("set-close").focus();spinMark(m.querySelector(".setmark .hlogo"));verSetHint();
 }
 // fades out like the exit pop-up; instant when animations are off (or when the page locks)
 function closeSettings(now){

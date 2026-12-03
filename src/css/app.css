@@ -208,7 +208,7 @@ body.inlog .mbox.sets{max-width:460px;grid-template-columns:1fr}
 /* an update of a major version (4.1, 4.2 …): the same blue, quieter */
 .logitem.sub{border-color:color-mix(in srgb,var(--blue) 25%,var(--line));background:color-mix(in srgb,var(--blue) 3%,var(--card))}
 .logitem.sub.on{border-color:color-mix(in srgb,var(--blue) 65%,var(--line))}
-.lmaj.sub{background:none;color:var(--v4ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--v4glow) 45%,transparent)}
+.lmaj.sub{background:none;color:var(--v4sub,var(--v4ink));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--v4glow) 45%,transparent)}
 .logmain.sub{border-color:color-mix(in srgb,var(--blue) 25%,var(--line))}
 .logmajor.sub{padding:12px 16px;opacity:.92}
 .logmajor.sub span{font-size:clamp(24px,5.6vw,32px)}
@@ -857,12 +857,14 @@ a.btn{display:inline-block;text-decoration:none}
 .sb{width:22px;height:22px;padding:0;border:1.5px solid var(--line);border-radius:5px;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;line-height:1}
 .sb.x{border-color:var(--bad);color:var(--bad);background:var(--bad-soft)}
 .sb.ok{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+/* a retake the study no longer has: struck through in ink grey, so it never reads as a failed (red) course */
+.sb.no{border-color:color-mix(in srgb,var(--muted) 55%,var(--line));color:var(--muted);background:color-mix(in srgb,var(--muted) 14%,var(--card))}
 /* the mark is drawn, sized from the box's font size (the big Progress boxes get a bigger one); calm mode draws it in (drawMarks) */
 .sb svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 /* rising danger on the ✕ rows
-   1 = a warning: soft red, a faint steady glow, no pulse (1 failed course, 1 failed exam term)
-   2 = serious: stronger red, slow pulse (2 failed courses, last exam term left, the one allowed 0 in IDM / ILG used)
-   3 = game over: deep red, the same glow a little stronger and a little faster (3 failed courses, course failed, two 0s)
+   1 = a warning: soft red, a faint steady glow, no pulse (a failed course, 1 failed exam term)
+   2 = serious: stronger red, slow pulse (no retake left this year, last exam term left, the one allowed 0 in IDM / ILG used)
+   3 = game over: deep red, the same glow a little stronger and a little faster (past the retake limits, course failed, two 0s)
    every pulse starts on one shared clock (syncPulses), so all ✕ on the page, and the Progress box, breathe together */
 .strikes[data-heat] .sb.x{transition:background-color .3s,box-shadow .3s}
 .strikes[data-heat="1"] .sb.x{background:color-mix(in srgb,var(--bad) 16%,var(--bad-soft));box-shadow:0 0 6px color-mix(in srgb,var(--bad) 35%,transparent)}
@@ -902,8 +904,8 @@ a.btn{display:inline-block;text-decoration:none}
 .failrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .failrow .k{font-size:12px;color:var(--muted)}
 .big3 .sb{width:30px;height:30px;font-size:17px;border-radius:8px}
-/* Progress: the three failed-course boxes sit alone on the panel's centre line (the label is for screen readers only);
-   the note at 3 goes on its own line below, so it never pushes the boxes off centre */
+/* Progress: the failed-course boxes (one per allowed retake) sit alone on the panel's centre line (the label is for screen readers only);
+   the note (retakes used, or why the study ended) goes on its own line below, so it never pushes the boxes off centre */
 .summary>.failrow{flex-direction:column}
 .summary>.failrow .note{text-align:center}
 .addel>summary,.addt>summary{cursor:pointer;list-style:none}
@@ -961,10 +963,30 @@ input.optq{width:100%;background:var(--paper);border:1px solid var(--line);borde
 /* versions: the entry page's version line, the in use / use button in Version history, the band when a newer one is out */
 .gver{margin:0;font-size:12px;color:var(--muted);letter-spacing:.02em}
 .veruse{margin:0}
-.updband{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);padding:8px 8px 8px 16px;border-radius:12px;background:var(--ink);color:var(--paper);box-shadow:0 6px 24px rgba(0,0,0,.2);font-size:14px}
-.updband .btn{background:var(--paper);color:var(--ink);border-color:transparent}
+.updband{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;padding:8px 8px 8px 16px;border-radius:12px;background:var(--ink);color:var(--paper);box-shadow:0 6px 24px rgba(0,0,0,.2);font-size:14px}
+.updband span{margin-right:4px}
+.updband .btn{background:var(--paper);color:var(--ink);border-color:transparent;white-space:nowrap}
+.updband .btn.ghost{background:transparent;color:var(--paper);border-color:color-mix(in srgb,var(--paper) 30%,transparent)}
+.updband .btn.ghost:hover{background:color-mix(in srgb,var(--paper) 10%,transparent)}
+/* it rises from below and settles with a small overshoot, once each time it appears */
+@media (prefers-reduced-motion:no-preference){.updband{animation:updpop .5s cubic-bezier(.2,1.4,.4,1) both}}
+@keyframes updpop{from{opacity:0;transform:translateX(-50%) translateY(28px) scale(.9)}60%{opacity:1}}
+/* after Cancel: the gear the band flew into pings in the button yellow and keeps a dot; Settings' update row lights up */
+.gear.upddot{position:relative}
+.gear.upddot::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--pri);box-shadow:0 0 0 2px var(--paper)}
+.gear.updping{animation:updping .9s ease-out 3}
+@keyframes updping{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--pri) 75%,transparent)}to{box-shadow:0 0 0 14px color-mix(in srgb,var(--pri) 0%,transparent)}}
+.setrow.updflash{position:relative;isolation:isolate}
+.setrow.updflash::before{content:"";position:absolute;inset:4px -8px;border-radius:9px;background:var(--pri);opacity:0;z-index:-1;pointer-events:none;animation:updflash 1.8s ease-out}
+@keyframes updflash{18%,62%{opacity:.32}40%{opacity:.1}}
 /* under toasts (51) and pop-ups (60); on phones above the bottom bar, like the toasts */
 @media (max-width:640px){.updband{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+/* Update pressed: the page colour covers everything until the new version replaces it (also hides the reload's blank moment) */
+.updscr{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:var(--paper);color:var(--ink);text-align:center}
+.updscr p{margin:0;font-size:16px;font-weight:600;text-wrap:balance}
+.updbar{width:min(240px,70vw);height:6px;border-radius:999px;background:var(--line);overflow:hidden}
+.updbar i{display:block;height:100%;border-radius:inherit;background:var(--pri);transform:scaleX(0);transform-origin:left}
+@media (prefers-reduced-motion:no-preference){.updscr{animation:fadein .18s ease-out}}
 /* the official look (fun mode off): no celebration or alarm loops, the deadline bar marks time with a plain line instead of
    the reaper and the running student (fun mode's race switch, data-race, brings them and the race colours back), and the end
    of the study is a calm page; fun mode's animations (data-fun) keep the rest */

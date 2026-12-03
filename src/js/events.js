@@ -303,7 +303,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.dtedit){if(dtEdit!==b.dataset.dtedit)dtOpen(b.dataset.dtedit);return}
   if(b.dataset.reorder){const key=b.dataset.reorder;delete S.order[key];glide();changed();return}
   if(b.id==="reset-btn"){closeSettings(true);openReset(1);return}
-  if(b.id==="exit-btn"){if(S.quickExit)return lockAgain();openReset(failList().length>=END_AT?"overexit":"exit");return}
+  if(b.id==="exit-btn"){if(S.quickExit)return lockAgain();openReset(fails().over?"overexit":"exit");return}
   if(b.id==="go-band-undo"){const c=lastFailed();if(c)unfail(c);return}
   if(b.id==="go-band-over"){openReset("over");return}
   if(b.id==="wel-replay"){closeSettings(true);openWelcome();return}
