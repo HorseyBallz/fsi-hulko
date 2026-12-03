@@ -261,7 +261,8 @@ function slimState(){
 }
 function fullState(st){
   // a course's home semester: from the curriculum, or for an optional course from the code's own list of electives
-  for(const [c,r] of Object.entries(st.courses||{})){const def=courseDef(c,st.spec)||(st.electives||[]).find(e=>e.c===c)||{};
+  const pg=Object.hasOwn(PROGS,st.prog)?st.prog:"STR";
+  for(const [c,r] of Object.entries(st.courses||{})){const def=courseDef(c,st.spec,pg)||(st.electives||[]).find(e=>e.c===c)||{};
     st.courses[c]=Object.assign({status:"planned",pts:{},extra:[],maxOv:{},exam:["","",""],enroll:1,taken:def.s||"1W",credit:null},r)}
   st.welcomed=1;return st;
 }

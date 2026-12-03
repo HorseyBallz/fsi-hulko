@@ -103,7 +103,8 @@ const prog=()=>typeof S!=="undefined"&&S&&PROGS[S.prog]?S.prog:"STR",PG=()=>PROG
 const specsOf=(pg=prog())=>PROGS[pg].specs||{},hasSpecs=()=>Object.keys(specsOf()).length>0;
 const sem1=()=>PG().sem1,total=()=>PG().total;
 // a course's definition in the picked programme for the picked specialisation (or one every specialisation has)
-const courseDef=(c,sp)=>COURSES.find(d=>d.c===c&&d.pg===prog()&&(!d.sp||d.sp===sp));
+// pg: data from elsewhere (a transfer code, a backup) names its own programme, which may not be the one picked on this device
+const courseDef=(c,sp,pg=prog())=>COURSES.find(d=>d.c===c&&d.pg===pg&&(!d.sp||d.sp===sp));
 // Optional courses per semester: [code, English name, Czech name, credits, ends with, group, course id, specialisations
 // ("" = all), PV group]. Group T = povinně volitelné: one course of each numbered group (Skupina typu B) is required;
 // E = volitelné. The Czech names of AIŘ's optional courses (0MI, 0PP, 0MR, 0ZC) were not on the page, so they are left out

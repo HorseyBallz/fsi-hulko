@@ -47,7 +47,8 @@ function verBoot(){
 // what the server says is newest (functions/api/version.js); asked on start and when the app comes back, at most once an hour
 async function checkVersion(){
   if(Date.now()-verAt<36e5)return;verAt=Date.now();
-  try{const r=await fetch("/api/version",{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(!/^\d+\.\d+\.\d+$/.test(j.latest||""))return;verLatest=j.latest}catch(e){return}
+  // a check that failed (offline, server error) doesn't count: coming back to the app asks again
+  try{const r=await fetch("/api/version",{cache:"no-store"});if(!r.ok)throw r;const j=await r.json();if(!/^\d+\.\d+\.\d+$/.test(j.latest||""))return;verLatest=j.latest}catch(e){verAt=0;return}
   verShow();
 }
 function verShow(){

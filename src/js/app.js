@@ -76,7 +76,7 @@ function clean(json){
   const old=isObj(st.courses)?st.courses:{};st.courses={};
   for(const [k,r] of Object.entries(old)){const c=Object.hasOwn(ren,k)?ren[k]:k;
     if(!CODE.test(c)||c in {}||!cleanRec(r))continue;
-    const def=courseDef(c,st.spec)||st.electives.find(e=>e.c===c)||{};
+    const def=courseDef(c,st.spec,st.prog||"STR")||st.electives.find(e=>e.c===c)||{};
     st.courses[c]=Object.assign({status:"planned",pts:{},extra:[],maxOv:{},exam:["","",""],enroll:1,taken:def.s||"1W",credit:null},r)}
   return st;
 }
@@ -386,7 +386,7 @@ function renderSummary(){
   const trackAll=onTrack(st.list),tA=Math.max(pct,Math.min(100,trackAll/TT*100));
   const RA=reaperBits("all","",pct||tA,st.passed>=TT,trackAll,TT);
   h+=`<div class="big"><span class="pct mono">${fmt(pct)}%</span><span class="of">${t.done} · <b class="mono">${st.passed}</b> ${t.of}</span><span class="of">· <b class="mono">${st.prog}</b> ${t.credits} ${t.inprog}</span></div>
-  <div class="track"><div class="bar${st.passed>=TT?" met":""}${RA.caught?" caught":""}${RA.aura}" role="img" aria-label="${st.passed} / ${TT}"><div class="prog" style="width:${tA}%"></div>${GOAL_CAP}${RA.html}<div class="done" style="width:${pct}%"></div>${rider(st.passed>=180,RA.sLeft)}${yearMarks().map(x=>`<div class="tick" style="left:${x/TT*100}%"></div>`).join("")}</div>
+  <div class="track"><div class="bar${st.passed>=TT?" met":""}${RA.caught?" caught":""}${RA.aura}" role="img" aria-label="${st.passed} / ${TT}"><div class="prog" style="width:${tA}%"></div>${GOAL_CAP}${RA.html}<div class="done" style="width:${pct}%"></div>${rider(st.passed>=TT,RA.sLeft)}${yearMarks().map(x=>`<div class="tick" style="left:${x/TT*100}%"></div>`).join("")}</div>
   <div class="scale mono"><span style="left:0">0</span>${yearMarks().map((x,i)=>`<span style="left:${x/TT*100}%">${x} · ${t.yearN(i+1)}</span>`).join("")}<span style="left:100%">${TT}</span></div>${RA.cap}</div>
   <div class="reqs">`;
   // the total = the compulsory courses + the PV groups (+ optional credits where the plan leaves some, optNeed);
