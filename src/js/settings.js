@@ -15,6 +15,8 @@ function renderSettings(){
   box.querySelectorAll("[data-layp]").forEach(b=>b.textContent=t.layP[b.dataset.layp]);
   box.querySelectorAll("[data-cv]").forEach(b=>{b.textContent=t.cv[b.dataset.cv];b.setAttribute("aria-pressed",b.dataset.cv===(S.cview||"grid"))});
   box.querySelectorAll("[data-gm]").forEach(b=>{b.textContent=t.gm[b.dataset.gm];b.setAttribute("aria-pressed",b.dataset.gm===(S.opener||"tap"))});
+  box.querySelectorAll("[data-al]").forEach(b=>{b.textContent=t.al[b.dataset.al];b.setAttribute("aria-pressed",+b.dataset.al===(S.lockMin??15))});
+  document.getElementById("bk-undo-row").hidden=!preRestore();
   box.querySelectorAll("[data-cside]").forEach(b=>{b.textContent=t.cvLR[b.dataset.cside];b.setAttribute("aria-pressed",b.dataset.cside===(S.cside||"l"))});
   // shown even when it does not apply (like the fun-mode parts), so choosing a view does not make the Settings jump
   box.querySelectorAll("[data-cside]").forEach(b=>b.disabled=S.cview!=="side");
@@ -91,9 +93,10 @@ async function installApp(){
   document.addEventListener("keydown",modalKey);m.querySelector("#m-cancel").focus();
 }
 function openReset(step){
-  closeModal();const t=L();
+  closeModal();const t=L(),fac=step==="restore"?bkFac(pendingBk):"";
+  if(fac==="bad"){pendingBk=null;return toastMsg(t.bkFacBad,4200,true)}
   const m=document.createElement("div");m.className="modal";m.id="modal";m.dataset.step=step;if(["exit","restore","over","overexit","pin","pinback"].includes(step))m.dataset.kind="exit";
-  const txt=step==="pin"?[t.pinT(verPick),t.pinB+" "+(verNewer("2.1.0",verPick)?t.pinWayOld:t.pinWay),t.pinYes]:step==="pinback"?[t.pbT(pinBack.v),t.pbB,t.pbRestore,t.pbKeep]:step==="over"?[t.goOverT,t.goOverB,t.goOverYes]:step==="overexit"?[t.goExitT,t.goOverB,t.goOverYes]:step==="exit"?[t.exTitle,t.exBody,t.exYes]:step==="restore"?[t.bkQTitle,t.bkQBody(pendingBk.when),t.bkYes]:step===1?[t.r1Title,t.r1Body,t.r1Yes]:[t.r2Title,t.r2Body,t.r2Yes];
+  const txt=step==="pin"?[t.pinT(verPick),t.pinB+" "+(verNewer("2.1.0",verPick)?t.pinWayOld:t.pinWay),t.pinYes]:step==="pinback"?[t.pbT(pinBack.v),t.pbB,t.pbRestore,t.pbKeep]:step==="over"?[t.goOverT,t.goOverB,t.goOverYes]:step==="overexit"?[t.goExitT,t.goOverB,t.goOverYes]:step==="exit"?[t.exTitle,t.exBody,t.exYes]:step==="restore"?[t.bkQTitle,t.bkQBody(pendingBk.when)+(fac?" "+t.bkFacOdd:""),t.bkYes]:step===1?[t.r1Title,t.r1Body,t.r1Yes]:[t.r2Title,t.r2Body,t.r2Yes];
   m.innerHTML=`<div class="mbox${step===2?" lvl2":""}" role="alertdialog" aria-modal="true" aria-labelledby="m-title" aria-describedby="m-body">${TRI()}
     <h2 id="m-title">${txt[0]}</h2><p id="m-body">${esc(txt[1])}${syncGet()&&[1,2,"over","overexit"].includes(step)?" "+esc(t.syncResetNote):""}</p>${step===2||step==="over"||step==="overexit"?`<label class="mall"><input type="checkbox" id="m-all"><span>${t.goAll}</span></label>`:""}
     <div class="acts"><button class="btn plain" type="button" id="m-cancel">${txt[3]||t.cancel}</button><button class="btn danger" type="button" id="m-yes">${txt[2]}</button></div></div>`;
@@ -126,7 +129,7 @@ function welPane(i){
     <div class="welchoice"><button type="button" class="btn" data-wnew="1">${t.welNew}</button><button type="button" class="btn plain" data-wold="1" aria-expanded="${welOld}">${t.welOldB}</button></div>
     ${welOld?`<div class="welrow wold"><span>${t.welOldH}<small>${t.welOldD}</small></span><div class="bkbtns"><button type="button" class="btn plain" data-wbk="1">${t.welBk}</button><button type="button" class="btn plain" data-wcode="1">${t.welCode}</button></div></div>`:""}`;
   if(i===1){let m=null;try{m=localStorage.getItem("fit-theme")}catch(e){}const dark=m?m==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
-    x=`<div class="welrow"><span>${t.setTheme}</span>${seg("data-wt",[["light",t.light],["dark",t.dark]],dark?"dark":"light")}</div><div class="welrow"><span>${t.accT}</span><div class="swatches" role="group" aria-label="${t.accT}">${swHtml(dark)}</div></div>`}
+    x=`<div class="welrow"><span>${t.setTheme}</span>${seg("data-wt",[["light",t.light],["dark",t.dark],["auto",t.thAuto]],m||"auto")}</div><div class="welrow"><span>${t.accT}</span><div class="swatches" role="group" aria-label="${t.accT}">${swHtml(dark)}</div></div>`}
   // the programme (FSI's bachelor programmes, core.js PROGS) and, where it has them, its specialisations: radio rows whose
   // change event goes to the same handler as Settings' pickers (events.js, data-f)
   if(i===2){const pg=prog(),sp=specsOf(),row=(nm,f,v,a,n,on)=>`<label class="specopt${f==="prog"?" progopt":""}"><input type="radio" name="${nm}" value="${v}" data-f="${f}"${on?" checked":""}>${a?`<b>${a}</b><span>${n}</span>`:`<span class="wide">${n}</span>`}</label>`;
@@ -160,7 +163,7 @@ function openWelcome(){
     if(b.dataset.wbk)return document.getElementById("bk-file").click();
     if(b.dataset.wcode)return openTransfer(false);
     if(b.dataset.wl){S.lang=b.dataset.wl;rerender();changed();return welRefresh()}
-    if(b.dataset.wt){try{localStorage.setItem("fit-theme",b.dataset.wt)}catch(e){}applyTheme();return welRefresh()}
+    if(b.dataset.wt){setTheme(b.dataset.wt);return welRefresh()}
     // the switch is flipped in place so its marker slides; the page behind redraws once it has slid (a redraw during the
     // slide would freeze it). Each window then grows or shrinks from its old height while its new content fades in, so
     // the windows below glide (year 1's Progress is taller than year 2's, for one) instead of jumping
@@ -267,7 +270,7 @@ function fullState(st){
   st.welcomed=1;return st;
 }
 async function packState(){
-  const raw=new TextEncoder().encode(JSON.stringify(slimState()));
+  const raw=new TextEncoder().encode(JSON.stringify({...slimState(),fac:FAC}));
   if(!window.CompressionStream)return "FSI0."+b64u.enc(raw);
   return "FSI1."+b64u.enc(new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()));
 }
@@ -319,7 +322,7 @@ async function takeCode(){
 }
 async function saveBackup(){
   const t=L(),day=isoOf(new Date());
-  try{await saveFile(`hulko-backup-${day}.json`,JSON.stringify({app:"hulko",saved:new Date().toISOString(),state:S},null,2),"application/json");S.lastBk=Date.now();S.bkEdits=0;changed();bkMsg(t.bkSaved)}
+  try{await saveFile(`hulko-backup-${day}.json`,JSON.stringify({app:"hulko",fac:FAC,saved:new Date().toISOString(),state:S},null,2),"application/json");S.lastBk=Date.now();S.bkEdits=0;changed();bkMsg(t.bkSaved)}
   catch(e){if(e&&e.code==="declined")return;bkMsg(e&&(e.code==="unavailable"||e.code==="not_granted")?t.bkNoDl:t.bkFail,true)}
 }
 function readBackup(file){
@@ -329,15 +332,34 @@ function readBackup(file){
     const st=o&&(o.state||o);
     if(!st||typeof st!=="object"||!st.courses||typeof st.courses!=="object")return bkMsg(t.bkBad,true);
     const when=o.saved?new Date(o.saved).toLocaleString(LOC(),{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):file.name;
-    pendingBk={st,when};closeSettings(true);openReset("restore");
+    pendingBk={st,when,fac:o.fac};closeSettings(true);openReset("restore");
   };
   fr.readAsText(file);
 }
+// data from another faculty's tracker (they all read the same format): a marked one is refused, an old unmarked one
+// that holds none of this tracker's courses gets a warning
+function bkFac(p){const f=p.fac||p.st.fac;if(typeof f==="string")return f===FAC?"":"bad";
+  const ks=Object.keys(p.st.courses||{}),known=knownCodes();return ks.length&&!ks.some(c=>known.has(c))?"odd":""}
+// what was here before the last load (a backup, a code, joining sync): kept on this device until the next load
+const PRE_KEY="fit-pre-restore";
+// only for a day: a "Bring back" tapped weeks later would throw away everything entered since
+function preRestore(){try{const o=JSON.parse(localStorage.getItem(PRE_KEY)||"null");return o&&o.s&&Date.now()-o.at<864e5?o:null}catch(e){return null}}
 function restoreBackup(){
   if(!pendingBk)return;closeModal();
-  const sy=pendingBk.sync;load(pendingBk.st);pendingBk=null;migrate();if(sy){syncPut(sy);syncReady=true}loadedQuiet();
+  const sy=pendingBk.sync;try{localStorage.setItem(PRE_KEY,JSON.stringify({at:Date.now(),s:S,sync:!!sy}))}catch(e){}
+  delete pendingBk.st.fac;load(pendingBk.st);pendingBk=null;migrate();if(sy){syncPut(sy);syncReady=true}loadedQuiet();
   allCourses().forEach(d=>autoStatus(d.c));rerender();changed();
-  toastMsg(L().bkDone);
+  undoToast(L().bkDone,undoRestore);
+}
+// back to the data from before the last load. A device that joined sync with that load leaves it first, so the old
+// data doesn't go up into the other device's cloud copy
+function undoRestore(){
+  const o=preRestore();if(!o)return;closeModal();
+  if(o.sync)syncOff();
+  load(o.s);migrate();loadedQuiet();allCourses().forEach(d=>autoStatus(d.c));rerender();changed();
+  try{localStorage.removeItem(PRE_KEY)}catch(e){}
+  if(!document.getElementById("settings").hidden)renderSettings();
+  toastMsg(L().bkUndone);
 }
 document.getElementById("bk-file").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)readBackup(f);e.target.value=""});
 
@@ -449,7 +471,7 @@ async function openSync(){
 
 // start a new study after game over: points, courses, history and goals go; the setup stays (language, theme,
 // layout, date settings, timetable), so the welcome is not shown again; Settings → Replay setup brings it back
-const KEEP=["lang","layout","noDates","preciseCd","tt","crView","view","cview","cside","msOpt","upOpt","lay5","quickExit","opener"];
+const KEEP=["lang","layout","noDates","preciseCd","tt","crView","view","cview","cside","msOpt","upOpt","lay5","quickExit","opener","lockMin"];
 // all = the box "also reset my settings" was ticked: only the language stays, theme and animations go back to the
 // defaults, fun mode goes off with its parts unpicked (core.js), and the setup guide runs again
 function resetStudy(quiet,all){

@@ -54,7 +54,11 @@ T.cs=Object.assign({},T.sk,{
   r2Title:"Opravdu to chceš udělat?",r2Body:"Všechny údaje se natrvalo vymažou. Nedá se to vrátit zpět.",r2Yes:"Vymazat všechno",resetDone:"Všechny údaje byly vymazány.",minOkShort:"✓ Minimum splněno. Můžeš pokračovat ve studiu.",minOkToast:"Máš minimum kreditů",logoAlt:"Vysoké učení technické v Brně, Fakulta informačních technologií",
   zeroLbl:"Písemky za 0 bodů",failLbl:"Neúspěšné předměty",fail3:w=>`${w}: ve studiu nemůžeš pokračovat.`,overWhy:(k,y)=>k==="again"?`Opakovaný předmět znovu neúspěšný (${y}. ročník)`:k==="year"?`Víc než 2 neúspěšné předměty v ${y}. ročníku`:"Víc než 4 neúspěšné předměty",tipNoRetake:"Žádná oprava nezbývá: další neúspěšný předmět ukončí studium",
   zeroBad:(z,m)=>`<b>${z} nuly</b> (max ${m}) · bez zápočtu`,
-  zeroOk:"<b>Zápočet ✓</b>",light:"Světlý",dark:"Tmavý",
+  zeroOk:"<b>Zápočet ✓</b>",light:"Světlý",dark:"Tmavý",thAuto:"Auto",srchAdd:s=>`Přidat · ${s}`,ttExams:n=>`Termíny zkoušek doplněny u ${n} ${n===1?"předmětu":"předmětů"}.`,histCleared:"Historie vymazána.",
+  alT:"Automatické zamknutí",alDesc:"Skryje body po takové době bez používání trackeru.",al:{15:"15 min",60:"1 h",0:"Vypnuto"},
+  bkUndoT:"Vrátit poslední nahrání",bkUndoD:"Vrátí data z doby před poslední nahranou zálohou, kódem nebo synchronizací.",bkUndoBtn:"Vrátit",bkUndone:"Tvoje předchozí data jsou zpět.",
+  bkFacBad:"Tato data jsou z trackeru jiné fakulty. Nahraj je tam; všechny jsou na hulko.xyz.",bkFacOdd:"Není v nich žádný předmět tohoto trackeru, můžou být z trackeru jiné fakulty.",
+  
   viewLbl:"Postup",viewSem:"Minimum za semestr",viewAll:"Celé studium",
   minFirst:"získaných kreditů · minimum za 1. semestr",minYear:y=>`získaných kreditů v ${y}. ročníku · minimum za ročník`,
   note1S:"V 1. ročníku je třeba celkem 30 kreditů. Pokud jsi v zimě získal 15, v létě potřebuješ dalších 15.",

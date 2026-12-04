@@ -14,6 +14,13 @@ function itemKind(n){const x=fold(n);
   if(/cvicen|labor|\blab|exercis/.test(x))return "lab";
   return "other";
 }
+// a course code can start with a digit, hold a hyphen or a small letter (1M, BPC-EL1, IMHa)
+// (no lookbehind: a Safari before 16.4 would reject the whole file)
+const IS_HEAD=/(?:^|[^\p{L}\p{N}-])([\p{Lu}\p{N}][\p{L}\p{N}-]{0,11}) - (?=[^\n]{2,90}?\([^)\n]{0,12}\d{4}\/\d{4}\))/gu;
+// the course a pasted page is about: a code this tracker knows first, else a word that looks like a code (two or more
+// capitals or digits: IMHa, N2, 1M, but not "Studis - …" from the page's own title); none = the card's own course
+function isCode(body,known){const all=[...body.matchAll(IS_HEAD)].map(m=>m[1]);
+  return all.find(c=>known.has(c))||all.find(c=>(c.match(/[\p{Lu}\p{N}]/gu)||[]).length>=2)||null}
 const IS_COLS={name:/^(nazev|name|title)/,ord:/^(por|order|no\b|#)/,min:/^min/,max:/^max/,pts:/^(body|points|pts|score)$/,date:/^(datum|date)/};
 function isGrid(g){
   for(let i=0;i<g.length;i++){const col={};g[i].forEach((c,j)=>{const x=fold(c);for(const k in IS_COLS)if(col[k]==null&&IS_COLS[k].test(x))col[k]=j});
@@ -26,8 +33,8 @@ function isParse(html,text){
     for(const tb of doc.querySelectorAll("table")){const x=[...tb.rows].map(tr=>[...tr.cells].map(c=>c.textContent.replace(/\s+/g," ").trim()));const y=isGrid(x);if(y){g=x;h=y;break}}}
   if(!g&&text){const x=text.split(/\r?\n/).map(l=>l.split("\t").map(c=>c.replace(/\s+/g," ").trim()));const y=isGrid(x);if(y){g=x;h=y}}
   // the course: "ILG - LINEÁRNÍ ALGEBRA (A.R. 2026/2027)" at the top of the detail
-  const m=/\b([A-Z][A-Z0-9]{1,5}) - [^\n]{2,90}?\([^)\n]{0,12}\d{4}\/\d{4}\)/.exec(body);
-  if(!g)return {code:m?m[1]:null,rows:[]};
+  const code=isCode(body,knownCodes());
+  if(!g)return {code,rows:[]};
   const cell=(row,k)=>h.col[k]!=null&&row[h.col[k]]!=null?row[h.col[k]]:"";
   const rows=[];let last=null;
   for(const row of g.slice(h.i+1)){
@@ -37,7 +44,7 @@ function isParse(html,text){
     if(mx===""&&ord!==""&&last){last.kids.push({ord:num(ord),pts:num(cell(row,"pts")),date});continue}
     last={n,max:num(mx),min:num(cell(row,"min")),pts:num(cell(row,"pts")),kids:[]};rows.push(last);
   }
-  return {code:m?m[1]:null,rows};
+  return {code,rows};
 }
 // what the paste would change: one line per Studis row, each with the tracker row it goes to
 function isPlan(d,rows){
@@ -510,24 +517,40 @@ function parseTimetable(text){
     const name=ln.slice(0,i).split(";")[0].toUpperCase(),val=ln.slice(i+1);
     if(name==="EXDATE")e.ex.push(...val.split(",").map(v=>{const w=icsWhen(v);return w?isoOf(w):""}));else e[name]=val;
   }
-  const codes=knownCodes(),out=[];
+  const codes=knownCodes(),own=new Set(allCourses().map(d=>d.c)),out=[],esc1=s=>(s||"").replace(/\\[,;n]/g," ");
   for(const ev of evs){
-    const txt=`${ev.SUMMARY||""} ${ev.DESCRIPTION||""}`.replace(/\\[,;n]/g," ");
-    const c=(txt.match(/\b[A-Z][A-Z0-9]{1,5}\b/g)||[]).find(x=>codes.has(x));const st=icsWhen(ev.DTSTART);if(!c||!st)continue;
-    const f=fold(txt),k=/zkous|skusk|exam|zapoct|test|pisem|pisom|zkouska/.test(f)?"exam":/cvic|exerc|lab|semin|pocitac/.test(f)?"ex":/predn|lecture|prednas/.test(f)?"lec":"other";
+    const txt=`${esc1(ev.SUMMARY)} ${esc1(ev.DESCRIPTION)}`;
+    // your own courses before the catalogue's ("FIT VUT" in a description is also a catalogue course), the summary before the description
+    const c=[own,codes].reduce((x,set)=>x||icsCode(esc1(ev.SUMMARY),set)||icsCode(esc1(ev.DESCRIPTION),set),null);const st=icsWhen(ev.DTSTART);if(!c||!st)continue;
+    // fin: a real exam (not a midterm or credit test), which may fill an empty exam term
+    const f=fold(txt),fin=/zkousk|skusk|\bexam/.test(f)&&!/pulsem|polsem|mid-?term/.test(f),k=fin||/zkous|skusk|exam|zapoct|test|pisem|pisom|zkouska/.test(f)?"exam":/cvic|exerc|lab|semin|pocitac/.test(f)?"ex":/predn|lecture|prednas/.test(f)?"lec":"other";
     const s=st.getHours()*60+st.getMinutes(),en=icsWhen(ev.DTEND),days=[],e=en&&en.getHours()*60+en.getMinutes()>s?en.getHours()*60+en.getMinutes():s+90;
     const rr=Object.fromEntries((ev.RRULE||"").split(";").filter(Boolean).map(x=>x.split("=")));
     if(rr.FREQ==="WEEKLY"){const step=7*(+rr.INTERVAL||1),until=rr.UNTIL?icsWhen(rr.UNTIL):null,count=+rr.COUNT||0;
       for(let n=0,d=new Date(st);n<(count||40);n++,d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+step)){if(until&&d>until)break;days.push(isoOf(d))}}
     else days.push(isoOf(st));
-    for(const d of days)if(!ev.ex.includes(d))out.push({c,k,d,s,e});
+    for(const d of days)if(!ev.ex.includes(d))out.push(fin?{c,k,d,s,e,x:1}:{c,k,d,s,e});
   }
+  return out;
+}
+// the course of an event: a known code among its words, a whole word first (BPC-EL1), then its parts split at "-" (IZP-cv)
+function icsCode(s,codes){const w=s.split(/[^\p{L}\p{N}-]+/u).filter(Boolean);
+  return w.find(x=>codes.has(x))||w.flatMap(x=>x.split("-")).find(x=>codes.has(x))||null}
+// the timetable's exams go into the exam terms of a course that has no exam dates yet: up to three days ahead, in date order
+function ttExams(ev){
+  const out=[];if(S.noDates)return out;
+  for(const d of allCourses()){const r=cs(d.c);if(!d.exam||r.status==="passed"||r.status==="failed"||(r.examDate||[]).some(Boolean))continue;
+    const days=[...new Set(ev.filter(e=>e.c===d.c&&e.x&&daysTo(e.d)>=0).map(e=>e.d))].sort().slice(0,3);
+    if(days.length){days.forEach((iso,i)=>dtSet(`ex|${d.c}|${i}`,iso));out.push(d.c)}}
   return out;
 }
 function importTimetable(file){
   const t=L(),fr=new FileReader();
   fr.onload=()=>{const ev=parseTimetable(fr.result);if(!ev.length)return toastMsg(t.ttNone,3200,true);
-    S.tt={at:Date.now(),ev};changed();rerender();renderSettings();welRefresh();toastMsg(t.ttDone(ev.length,new Set(ev.map(x=>x.c)).size),3200)};
+    S.tt={at:Date.now(),ev};const ex=ttExams(ev);changed();rerender();renderSettings();welRefresh();
+    const msg=t.ttDone(ev.length,new Set(ev.map(x=>x.c)).size);
+    if(!ex.length)return toastMsg(msg,3200);
+    undoToast(msg+" "+t.ttExams(ex.length),()=>{ex.forEach(c=>[0,1,2].forEach(i=>dtSet(`ex|${c}|${i}`,"")));rerender();renderHistory()})};
   fr.readAsText(file);
 }
 document.getElementById("tt-file").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)importTimetable(f);e.target.value=""});
@@ -547,7 +570,14 @@ function cdText(iso,m){
   const diff=Math.round((atOf(iso,m)-Date.now())/6e4);if(diff<=0)return t.cdNow;
   return t.cdIn(Math.floor(diff/1440),Math.floor(diff%1440/60),diff%60);
 }
-setInterval(()=>{if(S&&S.preciseCd&&!document.hidden&&!document.getElementById("app").hidden){renderDates();renderUpNext()}},60000);
+// a new day while the page stayed open (an installed app left running overnight): every "in N days" is drawn again
+let cdDay=isoOf(new Date());
+function cdTick(){
+  if(!S||document.hidden)return;const day=isoOf(new Date());
+  if(day!==cdDay){cdDay=day;return rerender()}
+  if(S.preciseCd&&!document.getElementById("app").hidden){renderDates();renderUpNext()}
+}
+setInterval(cdTick,60000);document.addEventListener("visibilitychange",cdTick);addEventListener("focus",cdTick);
 /* ---------- Dates: every exam term and deadline ahead in one list, and all of them as one calendar file ---------- */
 let datesAll=false;
 function allDates(){
@@ -702,15 +732,21 @@ function openSearch(){
   m.innerHTML=`<div class="mbox imp" role="dialog" aria-modal="true" aria-label="${t.srchT}"><input id="sq" type="search" placeholder="${t.srchPh}" aria-label="${t.srchT}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><ol class="sres" id="sres"></ol><p class="setnote">${t.srchHint}</p></div>`;
   document.body.append(m);
   const q=m.querySelector("#sq"),res=m.querySelector("#sres");let hits=[],on=0;
-  const draw=()=>{const w=fold(q.value).split(" ").filter(Boolean);
-    hits=allCourses().filter(d=>{const h=fold(`${d.c} ${d.en||""} ${d.sk||""} ${d.cs||""}`);return w.every(x=>h.includes(x))&&(w.length||cs(d.c).taken===cur())}).slice(0,8);on=Math.min(on,Math.max(hits.length-1,0));
-    res.innerHTML=hits.length?hits.map((d,i)=>`<li><button type="button" data-sc="${d.c}" class="${i===on?"on":""}"><span class="code">${esc(d.c)}</span><span>${esc(nm(d))}</span><span class="sem">${slotName(cs(d.c).taken)}</span></button></li>`).join(""):`<li class="setnote">${t.srchNone}</li>`};
-  const pick=c=>{closeModal();goTo(c)};
+  const draw=()=>{const w=fold(q.value).split(" ").filter(Boolean),has=h=>w.every(x=>h.includes(x));
+    hits=allCourses().filter(d=>has(fold(`${d.c} ${d.en||""} ${d.sk||""} ${d.cs||""}`))&&(w.length||cs(d.c).taken===cur())).slice(0,8);
+    // optional courses not added yet, from the catalogue (this semester's offer first): picking one adds it there
+    if(w.length&&hits.length<8){const have=new Set(allCourses().map(d=>d.c));
+      for(const s of [cur(),...SLOTS])for(const x of catRows(s))if(hits.length<8&&!have.has(x[0])&&has(fold(`${x[0]} ${x[1]} ${x[2]}`))){have.add(x[0]);hits.push({c:x[0],en:x[1],sk:x[2],cs:x[2],add:s})}}
+    on=Math.min(on,Math.max(hits.length-1,0));
+    res.innerHTML=hits.length?hits.map((d,i)=>`<li><button type="button" data-sc="${esc(d.c)}" class="${i===on?"on":""}"><span class="code">${esc(d.c)}</span><span>${esc(nm(d))}</span><span class="sem">${d.add?"+ "+t.srchAdd(slotName(d.add)):slotName(cs(d.c).taken)}</span></button></li>`).join(""):`<li class="setnote">${t.srchNone}</li>`};
+  const pick=d=>{closeModal();
+    if(d.add&&addOptional(d.c,d.add)){cs(d.c).status=d.add===cur()?"enrolled":"planned";logIt({c:d.c,f:"addc"});renderHistory()}
+    goTo(d.c)};
   q.addEventListener("input",()=>{on=0;draw()});
   q.addEventListener("keydown",e=>{
-    if(e.key==="Enter"&&hits[on]){e.preventDefault();pick(hits[on].c)}
+    if(e.key==="Enter"&&hits[on]){e.preventDefault();pick(hits[on])}
     else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();on=(on+(e.key==="ArrowDown"?1:hits.length-1))%Math.max(hits.length,1);draw()}});
-  m.addEventListener("click",e=>{if(e.target===m)return closeModal(true);const b=e.target.closest("[data-sc]");if(b)pick(b.dataset.sc)});
+  m.addEventListener("click",e=>{if(e.target===m)return closeModal(true);const b=e.target.closest("[data-sc]");if(b)pick(hits.find(d=>d.c===b.dataset.sc))});
   document.addEventListener("keydown",modalKey);draw();q.focus();
 }
 document.addEventListener("keydown",e=>{

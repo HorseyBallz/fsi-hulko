@@ -117,6 +117,7 @@
       <div class="seg slide" data-key="theme" role="group" aria-label="Theme"><span class="thumb" aria-hidden="true"></span>
         <button id="th-light" type="button" aria-pressed="false">Light</button>
         <button id="th-dark" type="button" aria-pressed="false">Dark</button>
+        <button id="th-auto" type="button" aria-pressed="false">Auto</button>
       </div></div>
     <div class="setrow"><span class="setk" data-t="accT">Colour</span><div class="swatches" role="group" aria-label="Colour"></div></div>
     </div></details>
@@ -155,6 +156,8 @@
       <div class="bkbtns"><button type="button" class="btn plain" id="bk-save" data-t="bkSave">Download</button><button type="button" class="btn plain" id="bk-load" data-t="bkLoad">Load file</button>
       <input type="file" id="bk-file" accept=".json,application/json" hidden></div></div>
     <p class="setnote" id="bk-msg" hidden></p>
+    <div class="setrow" id="bk-undo-row" hidden><span class="setk"><span data-t="bkUndoT">Undo the last load</span><small data-t="bkUndoD"></small></span>
+      <button type="button" class="btn plain" id="bk-undo" data-t="bkUndoBtn">Bring back</button></div>
     <div class="setrow"><span class="setk"><span data-t="trT">Move to another device</span><small data-t="trDesc"></small></span>
       <div class="bkbtns"><button type="button" class="btn plain" id="tr-send" data-t="trSend">Show code</button><button type="button" class="btn plain" id="tr-recv" data-t="trRecv">Enter code</button></div></div>
     <div class="setrow" id="sync-row" hidden><span class="setk"><span data-t="syncT">Cloud sync</span><small id="sync-desc"></small></span>
@@ -167,6 +170,12 @@
         <button type="button" data-gm="r">Right</button>
         <button type="button" data-gm="l">Left</button>
         <button type="button" data-gm="tap">Button</button>
+      </div></div>
+    <div class="setrow"><span class="setk"><span data-t="alT">Auto-lock</span><small data-t="alDesc"></small></span>
+      <div class="seg slide" data-key="autolock" role="group" aria-label="Auto-lock"><span class="thumb" aria-hidden="true"></span>
+        <button type="button" data-al="15">15 min</button>
+        <button type="button" data-al="60">1 h</button>
+        <button type="button" data-al="0">Off</button>
       </div></div>
     <div class="setrow"><span class="setk"><span data-t="resetT">Reset</span><small data-t="resetDesc"></small></span>
       <button type="button" class="btn danger-outline" id="reset-btn" data-t="resetBtn">Reset all data</button></div>

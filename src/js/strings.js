@@ -62,7 +62,11 @@ const T={
   zeroLbl:"Tests with 0 points",failLbl:"Failed courses",fail3:w=>`${w}: you cannot continue your studies.`,overWhy:(k,y)=>k==="again"?`A retaken course failed again (year ${y})`:k==="year"?`More than 2 failed courses in year ${y}`:"More than 4 failed courses",tipNoRetake:"No retake left: another failed course ends your studies",
   zeroBad:(z,m)=>`<b>${z} zeros</b> (max ${m}) · no course credit`,
   
-  zeroOk:"<b>Course credit ✓</b>",light:"Light",dark:"Dark",
+  zeroOk:"<b>Course credit ✓</b>",light:"Light",dark:"Dark",thAuto:"Auto",srchAdd:s=>`Add · ${s}`,ttExams:n=>`Exam dates added to ${n} ${n===1?"course":"courses"}.`,histCleared:"History cleared.",
+  alT:"Auto-lock",alDesc:"Hides your points after this long without using the tracker.",al:{15:"15 min",60:"1 h",0:"Off"},
+  bkUndoT:"Undo the last load",bkUndoD:"Brings back the data from before the last backup, code or sync you loaded.",bkUndoBtn:"Bring back",bkUndone:"Your earlier data is back.",
+  bkFacBad:"This data is from another faculty's tracker. Load it there; hulko.xyz lists them all.",bkFacOdd:"None of its courses are in this tracker, so it may be from another faculty's tracker.",
+  
   viewLbl:"Progress",viewSem:"Semester minimum",viewAll:"Whole study",
   minFirst:"credits passed · minimum for the 1st semester",minYear:y=>`credits passed in year ${y} · minimum for the year`,
   
@@ -133,7 +137,11 @@ const T={
   zeroLbl:"Písomky za 0 bodov",failLbl:"Neúspešné predmety",fail3:w=>`${w}: v štúdiu nemôžeš pokračovať.`,overWhy:(k,y)=>k==="again"?`Opakovaný predmet znova neúspešný (${y}. ročník)`:k==="year"?`Viac ako 2 neúspešné predmety v ${y}. ročníku`:"Viac ako 4 neúspešné predmety",tipNoRetake:"Žiadna oprava nezostáva: ďalší neúspešný predmet ukončí štúdium",
   zeroBad:(z,m)=>`<b>${z} nuly</b> (max ${m}) · bez zápočtu`,
   
-  zeroOk:"<b>Zápočet ✓</b>",light:"Svetlý",dark:"Tmavý",
+  zeroOk:"<b>Zápočet ✓</b>",light:"Svetlý",dark:"Tmavý",thAuto:"Auto",srchAdd:s=>`Pridať · ${s}`,ttExams:n=>`Termíny skúšok doplnené pri ${n} ${n===1?"predmete":"predmetoch"}.`,histCleared:"História vymazaná.",
+  alT:"Automatické zamknutie",alDesc:"Skryje body po takomto čase bez používania trackera.",al:{15:"15 min",60:"1 h",0:"Vypnuté"},
+  bkUndoT:"Vrátiť posledné nahratie",bkUndoD:"Vráti dáta spred poslednej nahratej zálohy, kódu alebo synchronizácie.",bkUndoBtn:"Vrátiť",bkUndone:"Tvoje predošlé dáta sú späť.",
+  bkFacBad:"Tieto dáta sú z trackera inej fakulty. Nahraj ich tam; všetky sú na hulko.xyz.",bkFacOdd:"Nie je v nich žiadny predmet tohto trackera, môžu byť z trackera inej fakulty.",
+  
   viewLbl:"Postup",viewSem:"Minimum za semester",viewAll:"Celé štúdium",
   minFirst:"získaných kreditov · minimum za 1. semester",minYear:y=>`získaných kreditov v ${y}. ročníku · minimum za ročník`,
   

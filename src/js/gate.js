@@ -1,5 +1,5 @@
 /* ---------- Entry screen ---------- */
-// a slide-to-open door: it says the tracker is unofficial and hides your points again after Exit or 15 idle minutes
+// a slide-to-open door: it says the tracker is unofficial and hides your points again after Exit or the idle time set in Settings (15 minutes by default)
 const GATE="fit-unlocked-v1";
 // fade/zoom between the secret screen and the tracker
 function swap(from,to,after){
@@ -37,7 +37,8 @@ function lockAgain(then){
   hideMark();renderGate();morphToGate(()=>{if(then){then();renderGate()}i.focus({focusVisible:false});spinMark(document.querySelector(".gbrand .hlogo"))});
 }
 /* ---------- Auto-exit after 15 minutes without activity ---------- */
-const IDLE=15*60*1000,LAST="fit-last-active";
+// Settings → Auto-lock: 15 minutes (the default), an hour, or never
+const LAST="fit-last-active",idleMs=()=>{const m=S&&S.lockMin;return m===0?Infinity:(m||15)*60000};
 let lastAct=Date.now(),lastStored=0,locking=false;
 // browsers pause or slow timers while the page is in the background, so the first movement after coming back
 // must check the idle time before it counts as new activity; otherwise it would reset the 15 minutes
@@ -50,7 +51,7 @@ function touchAct(){
 ["pointerdown","pointermove","keydown","wheel","touchstart","scroll"].forEach(ev=>addEventListener(ev,touchAct,{passive:true,capture:true}));
 function checkIdle(){
   if(locking)return true;
-  if((document.getElementById("app").hidden&&document.getElementById("logview").hidden)||Date.now()-lastAct<IDLE)return false;
+  if((document.getElementById("app").hidden&&document.getElementById("logview").hidden)||Date.now()-lastAct<idleMs())return false;
   try{localStorage.removeItem(GATE)}catch(e){}
   // time ran out while the tab is in the background: the page is locked now, but the shrink animation waits
   // until you come back (visibilitychange runs this again), so you actually see it instead of a finished lock screen
@@ -60,7 +61,7 @@ function checkIdle(){
   closeModal();closeSettings(true);document.querySelector(".gameover #go-stay")?.click();lockAgain();
   return true;
 }
-setInterval(checkIdle,Math.min(15000,IDLE/5));
+setInterval(checkIdle,15000);
 document.addEventListener("visibilitychange",checkIdle);addEventListener("focus",checkIdle);addEventListener("pageshow",checkIdle);
 // auto-exit: the whole tracker shrinks into the shape of the secret box, then the lock screen takes over
 function morphToGate(after){
@@ -114,7 +115,7 @@ function showMark(type,life){
 function showGate(){
   let ok=false,last=0;try{ok=localStorage.getItem(GATE)==="1";last=+localStorage.getItem(LAST)||0}catch(e){}
   // coming back after more than 15 idle minutes: start locked
-  if(ok&&last&&Date.now()-last>IDLE){ok=false;try{localStorage.removeItem(GATE)}catch(e){};}
+  if(ok&&last&&Date.now()-last>idleMs()){ok=false;try{localStorage.removeItem(GATE)}catch(e){};}
   document.getElementById("gate").hidden=ok;document.getElementById("app").hidden=!ok;
   if(!ok){renderGate();document.getElementById("g-input").focus({focusVisible:false})}else setTimeout(takeCode,300);
 }
